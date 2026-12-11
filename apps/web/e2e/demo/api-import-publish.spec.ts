@@ -1,6 +1,6 @@
 // Demo steps 2 to 4 of docs/PRD.md section 7, through the REST API only (SL-33, subtask 33c).
 // No browser: the steps use the Playwright `request` API. Paths and fields come from docs/API_SPEC.md.
-// The inputs come from fixtures/demo-script.json. The fake LLM provider answers the judge (FAKE_LLM.md).
+// The inputs come from fixtures/demo-script.json. Step 4 needs no LLM call (FAKE_LLM.md section 2).
 //
 // API assumptions. docs/API_SPEC.md names the endpoints but not all fields. Where it gives no name,
 // the spec uses the closest name of the spec or of docs/DATA_MODEL.md (camelCase). Each one has an
@@ -206,7 +206,7 @@ test.describe.serial("demo steps 2 to 4 through the REST API", { tag: "@demo" },
     }
   });
 
-  test("step 4: a Markdown file import creates a document draft with a clean judge verdict", async () => {
+  test("step 4: a Markdown file import creates a document draft with a clean scan result", async () => {
     test.setTimeout(JOB_TIMEOUT_MS + 30_000);
     const step = script.imports.clean;
     const buffer = readFileSync(join(fixturesDir(), step.document));
@@ -246,11 +246,11 @@ test.describe.serial("demo steps 2 to 4 through the REST API", { tag: "@demo" },
     expect(draft?.title).toBe(step.title);
     expect(step.expectQuarantine).toBe(false);
     expect(draft?.scanStatus).toBe("clean");
+    // docs/SECURITY.md section 5: a clean Markdown file passes the heuristics. Its score stays below
+    // the judge threshold, and a file import is not a URL import. Thus the heuristic result is enough.
+    // The spec does not require a judge verdict. If the judge runs, its verdict must also be clean.
+    expect(draft?.scanResult, "the draft has a scan result").not.toBeNull();
     expect(draft?.scanResult?.verdict).toBe("clean");
-    // The reason marker shows that the verdict came from the fixture, not from a fail-closed path.
-    expect(draft?.scanResult?.reason).toMatch(new RegExp(`\\[fake-llm:${step.fixture}\\]$`));
-    // KINLORE_JUDGE_MODEL in compose.e2e.yaml (FAKE_LLM.md section 3).
-    expect(draft?.scanResult?.judgeModel).toBe("fake:demo-judge");
   });
 
   test("step 4: publishing the clean draft creates version 1", async () => {
