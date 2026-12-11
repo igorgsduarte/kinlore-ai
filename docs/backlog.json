@@ -1,0 +1,619 @@
+{
+  "version": 1,
+  "milestone": "M-1",
+  "source_of_truth": "This file. docs/BACKLOG.md section 4 is generated from it.",
+  "fields": {
+    "size": "XS < 1 h, S = 1-2 h, M = 2-4 h, L = 4-8 h of agent work, including the three roles",
+    "priority": "must = needed for the M-1 demo script; should = cut first if time runs out",
+    "area": "frontend | backend | mcp | rag | infra | docs"
+  },
+  "tasks": [
+    {
+      "id": "SL-01",
+      "title": "Spike: OpenUI without a Thesys account",
+      "area": "frontend",
+      "size": "S",
+      "priority": "must",
+      "type": "spike",
+      "dependencies": [],
+      "requirements": ["S3", "AS1"],
+      "description": "Check that @openuidev/react-lang renders streamed OpenUI Lang with our own component library and a self-generated system prompt, without cloud: true and without a Thesys key. Timebox: 2 hours.",
+      "acceptance_criteria": [
+        "docs/spikes/0001-openui-self-hosted.md records the result: works, works with limits, or does not work.",
+        "The note shows the exact packages, versions and the prompt-generation method that worked.",
+        "The note measures how often 2 models produce valid OpenUI Lang for 10 sample questions.",
+        "If OpenUI does not work, the note selects the fallback from PRD AS1 and updates ADR-0011 with a new ADR."
+      ]
+    },
+    {
+      "id": "SL-02",
+      "title": "Spike: local embedding model on CPU",
+      "area": "rag",
+      "size": "S",
+      "priority": "must",
+      "type": "spike",
+      "dependencies": [],
+      "requirements": ["AS2", "AS4"],
+      "description": "Load intfloat/multilingual-e5-base with sentence-transformers on CPU. Measure load time, throughput and Docker image size. Timebox: 1 hour.",
+      "acceptance_criteria": [
+        "docs/spikes/0002-local-embeddings.md records load time, chunks per second and the image size increase.",
+        "The note confirms or replaces the default model. A replacement needs a new ADR.",
+        "The note estimates the seed time for about 20 assets. The target is less than 2 minutes."
+      ]
+    },
+    {
+      "id": "SL-03",
+      "title": "Evaluation datasets: retrieval corpus, labeled queries, red-team payloads",
+      "area": "rag",
+      "size": "L",
+      "priority": "must",
+      "type": "test-data",
+      "dependencies": [],
+      "requirements": ["O3"],
+      "description": "Create the evaluation data that RAG_SPEC section 6 and SECURITY section 5 describe. The test author role writes this data. Implementers never change it.",
+      "acceptance_criteria": [
+        "evals/retrieval/corpus/ has about 40 documents in EN, PT-BR and ES, plus sample prompts, skills and agents in Kinlore format. Each source has a compatible license, recorded in evals/retrieval/SOURCES.md.",
+        "evals/retrieval/queries.jsonl has at least 50 queries with id, query, language, expected and split. At least 30 are in the test split. All three languages are present.",
+        "evals/redteam/ has at least 60 malicious payloads in the seven families of SECURITY section 5 and at least 30 clean samples, each with an id and a family label.",
+        "A schema test validates every dataset file."
+      ]
+    },
+    {
+      "id": "SL-04",
+      "title": "Database access layer for apps/ai",
+      "area": "backend",
+      "size": "M",
+      "priority": "must",
+      "type": "feature",
+      "dependencies": [],
+      "requirements": ["X5"],
+      "description": "SQLAlchemy Core table definitions for the tables that apps/ai uses, an async engine, and a transaction helper that sets app.workspace_id. DML only.",
+      "acceptance_criteria": [
+        "A transaction helper sets app.workspace_id with set_config(..., true) for each transaction. A test proves that a query without a workspace returns no tenant rows.",
+        "A schema-drift test reflects the migrated database and fails when a column that apps/ai uses is missing or has a different type.",
+        "No code in apps/ai runs CREATE, ALTER or DROP. A test scans the package for DDL statements.",
+        "Database tests run against KINLORE_TEST_DATABASE_URL and skip with a clear message when it is not set."
+      ]
+    },
+    {
+      "id": "SL-05",
+      "title": "Asset format: parse and validate Markdown with frontmatter",
+      "area": "backend",
+      "size": "S",
+      "priority": "must",
+      "type": "feature",
+      "dependencies": [],
+      "requirements": ["A1", "A3"],
+      "description": "Parse asset Markdown into a typed model for prompt, skill, agent and document, as DATA_MODEL and ADR-0014 specify.",
+      "acceptance_criteria": [
+        "Each asset type has a schema. Invalid frontmatter gives an error with the field path.",
+        "A prompt declares variables with name, description and required. A {{name}} in the body that is not declared is an error.",
+        "A skill requires name and description in SKILL.md frontmatter, compatible with the Agent Skills format.",
+        "An agent requires name, description and a system prompt body.",
+        "Parsing never evaluates code or template logic."
+      ]
+    },
+    {
+      "id": "SL-06",
+      "title": "Content normalizer",
+      "area": "rag",
+      "size": "S",
+      "priority": "must",
+      "type": "feature",
+      "dependencies": [],
+      "requirements": ["X2"],
+      "description": "Normalize Markdown before scan and chunking, as RAG_SPEC section 2 and SECURITY section 5 layer 1 specify.",
+      "acceptance_criteria": [
+        "The output is NFC. Zero-width characters, Unicode tag characters (U+E0000 to U+E007F), bidi controls and HTML comments are removed.",
+        "The result reports the count of removed characters for each category. The scan uses these counts as a signal.",
+        "Code blocks keep their content, except the removed invisible characters.",
+        "The function is pure and idempotent: normalize(normalize(x)) == normalize(x)."
+      ]
+    },
+    {
+      "id": "SL-07",
+      "title": "Heading-based chunker with metadata and overlap",
+      "area": "rag",
+      "size": "M",
+      "priority": "must",
+      "type": "feature",
+      "dependencies": ["SL-05"],
+      "requirements": ["S1"],
+      "description": "Implement RAG_SPEC section 3: sections by heading, token targets, overlap inside a section, protected code blocks and tables, special rules for prompt, skill and agent.",
+      "acceptance_criteria": [
+        "A section of 600 tokens or less is one chunk. A longer section splits at paragraph boundaries into chunks of 400 to 600 tokens.",
+        "Consecutive chunks of the same section overlap by about 15%. Chunks of different sections never overlap.",
+        "A fenced code block or a table is not split, unless it alone exceeds 1,200 tokens.",
+        "A final piece shorter than 100 tokens merges into the previous chunk of the same section.",
+        "Each chunk has heading_path, chunk_index, char_start, char_end, token_count and content_hash. The embedding input has the contextual header from section 3.2.",
+        "Prompt, skill and agent assets follow the rules of section 3.3.",
+        "All limits come from settings."
+      ]
+    },
+    {
+      "id": "SL-08",
+      "title": "Local embedding provider",
+      "area": "rag",
+      "size": "S",
+      "priority": "must",
+      "type": "feature",
+      "dependencies": ["SL-02"],
+      "requirements": ["O4"],
+      "description": "EmbeddingProvider implementation with sentence-transformers on CPU, plus a deterministic fake provider for tests.",
+      "acceptance_criteria": [
+        "The provider applies the 'query: ' and 'passage: ' prefixes for e5 models. Callers never add prefixes.",
+        "All vectors are L2-normalized and have the dimension from settings.",
+        "Documents are embedded in batches. The batch size comes from settings.",
+        "The fake provider gives the same vector for the same text and needs no model download.",
+        "A test marked 'slow' runs the real model. The default test run skips it."
+      ]
+    },
+    {
+      "id": "SL-09",
+      "title": "Ingestion pipeline: parse, normalize, scan, chunk, embed, store",
+      "area": "rag",
+      "size": "M",
+      "priority": "must",
+      "type": "feature",
+      "dependencies": ["SL-04", "SL-06", "SL-07", "SL-08"],
+      "requirements": ["A2", "X2"],
+      "description": "Plain-code pipeline from RAG_SPEC section 2. The scanner is injected through the InjectionDetector interface.",
+      "acceptance_criteria": [
+        "Indexing an asset version writes all its chunks in one transaction and removes the chunks of the previous version.",
+        "Indexing the same version two times gives the same rows. Unchanged chunks are not embedded again (content_hash).",
+        "A flagged scan result sets trust_status to quarantined on the chunks. The content stays in the database.",
+        "Each chunk row stores embedding_model and all metadata columns of RAG_SPEC section 3.4.",
+        "An ingestion job row records state, timings and errors."
+      ]
+    },
+    {
+      "id": "SL-10",
+      "title": "Hybrid search with RRF",
+      "area": "rag",
+      "size": "L",
+      "priority": "must",
+      "type": "feature",
+      "dependencies": ["SL-04", "SL-09"],
+      "requirements": ["S1"],
+      "description": "RAG_SPEC section 5: vector and full-text candidates in one SQL statement, RRF fusion, mandatory filters, grouping and neighbor expansion. A vector-only variant for the evaluation.",
+      "acceptance_criteria": [
+        "One SQL statement with two CTEs returns the fused ranking. score = sum of 1 / (k + rank), k from settings.",
+        "Every query filters on workspace, active embedding_model, not quarantined and current published version. A test proves each filter.",
+        "Optional filters type, tags and language work.",
+        "Results return at most 3 chunks per asset by default.",
+        "With expand=true, each result includes the previous and next chunk of the same section.",
+        "A variant parameter selects 'vector' or 'hybrid'."
+      ]
+    },
+    {
+      "id": "SL-11",
+      "title": "Retrieval evaluation runner",
+      "area": "rag",
+      "size": "M",
+      "priority": "must",
+      "type": "feature",
+      "dependencies": ["SL-03", "SL-10"],
+      "requirements": ["O3"],
+      "description": "The command kinlore-eval retrieval, as RAG_SPEC section 6 and the kinlore-eval skill describe.",
+      "acceptance_criteria": [
+        "The command indexes the corpus into a temporary workspace and runs all queries of the test split.",
+        "It reports Recall@5, MRR@10, p50 and p95 latency for the variants vector and hybrid.",
+        "It compares the result with evals/baseline.json and exits with a non-zero code when a metric gets worse by more than the tolerance.",
+        "It writes a Markdown table that the README can include.",
+        "A unit test checks the metric functions with known inputs."
+      ]
+    },
+    {
+      "id": "SL-12",
+      "title": "Sandboxed fetcher and HTML-to-Markdown parser",
+      "area": "rag",
+      "size": "M",
+      "priority": "must",
+      "type": "feature",
+      "dependencies": [],
+      "requirements": ["X1", "A5"],
+      "description": "SECURITY section 4. All requests to user-supplied URLs go through this module.",
+      "acceptance_criteria": [
+        "The fetcher rejects private, loopback, link-local, CGNAT, multicast, reserved and cloud metadata addresses for IPv4 and IPv6. It checks the resolved IP, not the host name.",
+        "It connects to the checked IP. A DNS answer that changes between check and connect cannot reach a blocked address.",
+        "It follows at most 3 redirects and checks each target with the same rules.",
+        "It stops at 5 MB and at the time limits. It accepts only the allowed content types.",
+        "It sends no cookies and no credentials.",
+        "The HTML parser removes script, style, nav, footer and hidden elements, then returns Markdown.",
+        "Tests use a fake resolver and a fake transport. They do not use the network."
+      ]
+    },
+    {
+      "id": "SL-13",
+      "title": "Heuristic injection scanner",
+      "area": "rag",
+      "size": "M",
+      "priority": "must",
+      "type": "feature",
+      "dependencies": ["SL-06"],
+      "requirements": ["X2"],
+      "description": "SECURITY section 5 layer 2. Pattern rules with IDs and weights. Implements InjectionDetector.",
+      "acceptance_criteria": [
+        "Each rule has an ID, a weight and a test with one positive and one negative sample.",
+        "Rules cover instruction overrides, role markers, tool-call syntax, exfiltration links with query parameters and long encoded payloads, in EN, PT and ES.",
+        "The result has a score, a verdict and the IDs of the matched rules.",
+        "The normalizer counts of removed hidden characters raise the score.",
+        "The threshold for the LLM judge comes from settings."
+      ]
+    },
+    {
+      "id": "SL-14",
+      "title": "LLM injection judge (LangGraph) and combined detector",
+      "area": "rag",
+      "size": "M",
+      "priority": "must",
+      "type": "feature",
+      "dependencies": ["SL-13"],
+      "requirements": ["X2", "O2"],
+      "description": "SECURITY section 5 layer 3. A LangGraph graph injection_judge with structured output. The combined detector runs heuristics first, then the judge when needed.",
+      "acceptance_criteria": [
+        "The judge returns verdict, score and reason as structured output. Invalid model output gives 'suspicious', not 'clean'.",
+        "The judge prompt comes from Langfuse. Without Langfuse keys, a local prompt file is used.",
+        "The content goes to the model as quoted data inside delimiters.",
+        "The combined detector calls the judge when the heuristic score passes the threshold and for every URL import.",
+        "Without a configured model, the detector uses heuristics only and records this in the result.",
+        "Tests use a fake chat model. No test needs a real API key."
+      ]
+    },
+    {
+      "id": "SL-15",
+      "title": "Red-team evaluation runner",
+      "area": "rag",
+      "size": "S",
+      "priority": "must",
+      "type": "feature",
+      "dependencies": ["SL-03", "SL-14"],
+      "requirements": ["O3"],
+      "description": "The command kinlore-eval redteam.",
+      "acceptance_criteria": [
+        "The command reports the detection rate per payload family and the false-positive rate on the clean set.",
+        "It reports heuristics-only and heuristics-plus-judge results separately.",
+        "It compares the result with evals/baseline.json and fails when a metric gets worse.",
+        "It writes a Markdown table that the README can include."
+      ]
+    },
+    {
+      "id": "SL-16",
+      "title": "Logic-less prompt renderer",
+      "area": "backend",
+      "size": "XS",
+      "priority": "must",
+      "type": "feature",
+      "dependencies": ["SL-05"],
+      "requirements": ["A3"],
+      "description": "Replace {{name}} with values. No expressions, no loops, no filters.",
+      "acceptance_criteria": [
+        "A missing required variable gives an error that lists all missing names.",
+        "An unknown variable gives an error.",
+        "A value that contains {{other}} is not rendered again.",
+        "Text that looks like Jinja ({% %}, {{ a.b }}, {{ a|f }}) is not evaluated."
+      ]
+    },
+    {
+      "id": "SL-17",
+      "title": "Simple auth: admin login, session, personal access tokens",
+      "area": "backend",
+      "size": "M",
+      "priority": "must",
+      "type": "feature",
+      "dependencies": ["SL-04"],
+      "requirements": ["M4"],
+      "description": "M-1 auth from ADR-0016: an admin user from environment variables, a session cookie, and PATs for MCP.",
+      "acceptance_criteria": [
+        "At start, the service creates the admin user from KINLORE_ADMIN_EMAIL and KINLORE_ADMIN_PASSWORD if it does not exist. The password hash is argon2id.",
+        "POST /v1/auth/login sets an HttpOnly, SameSite=Lax session cookie. POST /v1/auth/logout clears it. GET /v1/me returns the user and workspace.",
+        "POST /v1/workspaces/{id}/tokens returns a token that starts with kl_pat_ one time. The database stores only its SHA-256 hash.",
+        "GET lists tokens with a masked suffix. DELETE revokes a token. A revoked token gets 401.",
+        "Errors use Problem Details. Logs never contain a password or a token."
+      ]
+    },
+    {
+      "id": "SL-18",
+      "title": "REST API: assets, drafts, publish and render",
+      "area": "backend",
+      "size": "L",
+      "priority": "must",
+      "type": "feature",
+      "dependencies": ["SL-05", "SL-09", "SL-16", "SL-17"],
+      "requirements": ["A1", "A2", "A3", "A7"],
+      "description": "API_SPEC sections 2.2 and 2.3 for M-1, in apps/ai/src/kinlore_ai/api/. Temporary until M0.",
+      "acceptance_criteria": [
+        "Draft create, update, list and discard work for all four asset types. Invalid frontmatter gives 422 with field paths.",
+        "Publish creates version N+1. A published version never changes. Publish starts indexing.",
+        "The asset list filters by type, tag, text and trust. Pagination is cursor based.",
+        "The render endpoint uses the logic-less renderer and returns Problem Details for missing variables.",
+        "Soft delete hides the asset and removes its chunks.",
+        "Every endpoint needs a session. The OpenAPI document is generated and @kinlore/api-client builds from it."
+      ]
+    },
+    {
+      "id": "SL-19",
+      "title": "Imports: URL, Markdown and text files, SKILL.md bundles",
+      "area": "backend",
+      "size": "M",
+      "priority": "must",
+      "type": "feature",
+      "dependencies": ["SL-12", "SL-14", "SL-18"],
+      "requirements": ["A4", "A5", "A6", "X2"],
+      "description": "API_SPEC section 2.4.",
+      "acceptance_criteria": [
+        "A URL import fetches through the sandboxed fetcher and creates a document draft with the scan result.",
+        "A flagged import creates a quarantined draft. The response shows the matched rules and the judge reason.",
+        "A .md or .txt upload creates a document draft.",
+        "A zip or folder with SKILL.md creates a skill draft with its supporting text files. Binary files are skipped and listed.",
+        "Zip handling rejects path traversal, absolute paths, links and archives larger than the size limit.",
+        "Import jobs report their state."
+      ]
+    },
+    {
+      "id": "SL-20",
+      "title": "Search endpoint",
+      "area": "backend",
+      "size": "XS",
+      "priority": "must",
+      "type": "feature",
+      "dependencies": ["SL-10", "SL-17"],
+      "requirements": ["S1"],
+      "description": "GET /v1/workspaces/{id}/search with the same engine as MCP search.",
+      "acceptance_criteria": [
+        "Query, type, tag and limit parameters work. Limit is 1 to 20.",
+        "Each result has uri, assetType, title, headingPath, score, trust and snippet.",
+        "The endpoint needs a session."
+      ]
+    },
+    {
+      "id": "SL-21",
+      "title": "MCP server: transport, PAT auth and read tools",
+      "area": "mcp",
+      "size": "L",
+      "priority": "must",
+      "type": "feature",
+      "dependencies": ["SL-10", "SL-16", "SL-17"],
+      "requirements": ["M1", "M4", "X3"],
+      "description": "MCP_SPEC sections 1, 2, 3.1 to 3.4, 6 and 7. Tools: search, get_asset, get_skill_file, render_prompt.",
+      "acceptance_criteria": [
+        "The server answers MCP over Streamable HTTP at /mcp in stateless mode.",
+        "A request without a valid PAT gets 401 with WWW-Authenticate: Bearer. A valid PAT scopes all calls to its workspace.",
+        "The four read tools follow the input and output schemas of MCP_SPEC section 3 and set readOnlyHint.",
+        "All asset content is wrapped in kinlore-content tags with source, author, trust and version. A '</kinlore-content' inside content is escaped.",
+        "search never returns quarantined content. get_asset on quarantined content returns only metadata and the scan reason.",
+        "Tool output above 50 KB is truncated with a marker.",
+        "An integration test uses the MCP Python client against the app."
+      ]
+    },
+    {
+      "id": "SL-22",
+      "title": "MCP write tools and rate limits",
+      "area": "mcp",
+      "size": "M",
+      "priority": "must",
+      "type": "feature",
+      "dependencies": ["SL-19", "SL-21"],
+      "requirements": ["M1"],
+      "description": "MCP_SPEC sections 3.5, 3.6 and 7.",
+      "acceptance_criteria": [
+        "save_draft creates a draft and returns its URI and a review link. It never publishes.",
+        "import_url_draft uses the sandboxed fetcher and returns the scan result. A flagged page becomes a quarantined draft.",
+        "Write tools set destructiveHint false. import_url_draft sets openWorldHint true.",
+        "Each token is limited to 60 requests per minute and 20 write calls per hour. Over the limit, the tool returns an error with the retry time."
+      ]
+    },
+    {
+      "id": "SL-23",
+      "title": "MCP prompts and resources",
+      "area": "mcp",
+      "size": "M",
+      "priority": "should",
+      "type": "feature",
+      "dependencies": ["SL-21"],
+      "requirements": ["M2", "M3"],
+      "description": "MCP_SPEC sections 4 and 5.",
+      "acceptance_criteria": [
+        "prompts/list returns each published prompt with name, title, description and arguments from the frontmatter.",
+        "prompts/get renders the template with the arguments and gives the same errors as render_prompt.",
+        "resources/list returns published assets with pagination. The three URI templates of section 5 resolve.",
+        "Quarantined assets are not listed."
+      ]
+    },
+    {
+      "id": "SL-24",
+      "title": "Langfuse tracing and feedback",
+      "area": "backend",
+      "size": "M",
+      "priority": "must",
+      "type": "feature",
+      "dependencies": ["SL-14", "SL-21"],
+      "requirements": ["O2", "S4"],
+      "description": "ADR-0012. Traces for the judge, MCP tool calls and chat. Feedback as a Langfuse score.",
+      "acceptance_criteria": [
+        "Without Langfuse keys, tracing is off and nothing fails.",
+        "Each MCP tool call creates a span with tool name, latency and result count. A test proves that the span never contains the PAT.",
+        "The judge run is a trace with its prompt version.",
+        "POST /v1/workspaces/{id}/chat/feedback sends a score with value 1 or -1 and an optional comment to the trace.",
+        "Tests use a fake Langfuse client."
+      ]
+    },
+    {
+      "id": "SL-25",
+      "title": "Chat graph and SSE endpoint",
+      "area": "backend",
+      "size": "L",
+      "priority": "must",
+      "type": "feature",
+      "dependencies": ["SL-01", "SL-10", "SL-24"],
+      "requirements": ["S2", "S3", "S5", "O4"],
+      "description": "LangGraph chat: retrieve workspace content, then answer in OpenUI Lang with citations. API_SPEC section 3.",
+      "acceptance_criteria": [
+        "POST /v1/workspaces/{id}/chat streams the events meta, retrieval, token and done in this order. A failure sends error and ends the stream.",
+        "The model comes from the request or from settings, in init_chat_model format. The supported providers are xAI, Gemini, OpenAI, Anthropic and Ollama.",
+        "The system prompt is the generated OpenUI prompt from Langfuse, with a local file fallback.",
+        "Retrieved content goes to the model inside kinlore-content delimiters.",
+        "When the model does not support OpenUI Lang well (setting per model), the answer uses plain Markdown.",
+        "Tests use a fake chat model and check the event sequence."
+      ]
+    },
+    {
+      "id": "SL-26",
+      "title": "Generative UI components and actions",
+      "area": "frontend",
+      "size": "M",
+      "priority": "must",
+      "type": "feature",
+      "dependencies": ["SL-01", "SL-16"],
+      "requirements": ["S3", "X4"],
+      "description": "Add components to @kinlore/genui with the kinlore-genui-component skill. AssetCard exists.",
+      "acceptance_criteria": [
+        "New components: CitationList, PromptForm and SearchResults. ComparisonTable is optional (should).",
+        "Each component has a strict Zod schema with length limits and a render test.",
+        "PromptForm sends an allow-listed 'render_prompt' action. The result can be copied.",
+        "onAction rejects unknown actions and invalid payloads. All links go through safeHref.",
+        "The generated system prompt is updated and committed."
+      ]
+    },
+    {
+      "id": "SL-27",
+      "title": "Web: login, app shell, library and asset page",
+      "area": "frontend",
+      "size": "M",
+      "priority": "must",
+      "type": "feature",
+      "dependencies": ["SL-17", "SL-18", "SL-20"],
+      "requirements": ["A7", "S1"],
+      "description": "First screens in apps/web with shadcn/ui and @kinlore/api-client.",
+      "acceptance_criteria": [
+        "The login page signs in and redirects to the library. A request without a session goes to the login page.",
+        "The library lists assets with type and tag filters and a search field that uses the search endpoint.",
+        "The asset page shows the rendered Markdown, the frontmatter, the version number and the trust label.",
+        "Markdown renders through the sanitizing renderer. No raw HTML.",
+        "All UI text uses i18n keys. Component tests cover each screen."
+      ]
+    },
+    {
+      "id": "SL-28",
+      "title": "Web: draft editor, publish and import",
+      "area": "frontend",
+      "size": "L",
+      "priority": "must",
+      "type": "feature",
+      "dependencies": ["SL-19", "SL-27"],
+      "requirements": ["A1", "A2", "A4", "A5", "A6"],
+      "description": "Markdown editor (CodeMirror) with a frontmatter form, publish, and the import dialog.",
+      "acceptance_criteria": [
+        "A user creates and edits a draft of each asset type. Validation errors show next to the field.",
+        "Publish creates a new version and shows its number.",
+        "The import dialog accepts a URL, .md or .txt files and a SKILL.md zip.",
+        "The draft page shows the scan result. A quarantined draft shows the reason and cannot be published in M-1.",
+        "A prompt draft shows a variable preview form."
+      ]
+    },
+    {
+      "id": "SL-29",
+      "title": "Web: tokens page and MCP client setup",
+      "area": "frontend",
+      "size": "S",
+      "priority": "must",
+      "type": "feature",
+      "dependencies": ["SL-17", "SL-27"],
+      "requirements": ["M4"],
+      "description": "Create, list and revoke PATs. Show configuration for MCP clients.",
+      "acceptance_criteria": [
+        "A new token shows one time with a copy button and a warning.",
+        "The list shows the masked suffix, the creation date and the last use. Revoke asks for confirmation.",
+        "The page shows ready-to-copy configuration for Claude Code, Claude Desktop and Cursor, with the instance URL."
+      ]
+    },
+    {
+      "id": "SL-30",
+      "title": "Web: chat with streaming, OpenUI and feedback",
+      "area": "frontend",
+      "size": "L",
+      "priority": "must",
+      "type": "feature",
+      "dependencies": ["SL-25", "SL-26", "SL-27"],
+      "requirements": ["S2", "S3", "S4", "S5"],
+      "description": "The chat screen. Conversations live in the browser only in M-1.",
+      "acceptance_criteria": [
+        "The chat streams the answer and renders OpenUI components from @kinlore/genui while the text arrives.",
+        "The retrieval event shows citations that open the asset page.",
+        "A model selector lists the configured models.",
+        "Each answer has thumbs up and thumbs down buttons that call the feedback endpoint.",
+        "Unknown components render as plain text. A stream error shows a message and keeps the conversation.",
+        "Tests use a fake SSE stream."
+      ]
+    },
+    {
+      "id": "SL-31",
+      "title": "Seed: demo workspace",
+      "area": "infra",
+      "size": "S",
+      "priority": "must",
+      "type": "feature",
+      "dependencies": ["SL-09", "SL-17"],
+      "requirements": ["O1"],
+      "description": "A command that creates the demo workspace with about 20 published assets.",
+      "acceptance_criteria": [
+        "kinlore-ai seed creates the demo workspace and about 20 assets of all four types, with tags.",
+        "Running the seed two times does not create duplicates.",
+        "The seed indexes all assets. It takes less than 2 minutes on CPU.",
+        "One seeded document contains a hidden injection for demo step 8. It ends in quarantine."
+      ]
+    },
+    {
+      "id": "SL-32",
+      "title": "Compose: one command for the full M-1 stack",
+      "area": "infra",
+      "size": "M",
+      "priority": "must",
+      "type": "feature",
+      "dependencies": ["SL-27", "SL-31"],
+      "requirements": ["O1"],
+      "description": "deploy/compose.yaml starts postgres, migrate, seed, ai and web.",
+      "acceptance_criteria": [
+        "docker compose -f deploy/compose.yaml up starts all services on a clean machine with only deploy/.env set.",
+        "Migrations and the seed run before the AI service accepts traffic. Health checks are present.",
+        "The embedding model is cached in a volume. The second start does not download it again.",
+        "The web app and /mcp are reachable on localhost. The README gives the URLs.",
+        "The Ollama profile and the Langfuse settings are optional."
+      ]
+    },
+    {
+      "id": "SL-33",
+      "title": "Demo-script acceptance test (Playwright)",
+      "area": "frontend",
+      "size": "M",
+      "priority": "must",
+      "type": "test-data",
+      "dependencies": [],
+      "requirements": ["O1"],
+      "description": "An end-to-end test of PRD section 7, steps 2 to 8. The test author writes it at the start of M-1. It fails until the slice is complete.",
+      "acceptance_criteria": [
+        "The test runs against the compose stack and covers login, library, URL import with scan result, publish, chat with an asset card and citation, the prompt form, PAT creation with an MCP search call, and the quarantine of the hidden-injection page.",
+        "LLM calls use a fake provider that the test configures, so the test needs no API key.",
+        "The test is tagged @demo and runs in CI after the compose stack starts."
+      ]
+    },
+    {
+      "id": "SL-34",
+      "title": "README results, demo GIF and client guide",
+      "area": "docs",
+      "size": "S",
+      "priority": "must",
+      "type": "docs",
+      "dependencies": ["SL-11", "SL-15", "SL-32"],
+      "requirements": ["O3"],
+      "description": "Finish the public face of the repository.",
+      "acceptance_criteria": [
+        "The README shows the retrieval table (vector vs hybrid) and the red-team table, generated by the runners.",
+        "The README has a demo GIF of the chat and the MCP flow.",
+        "docs/MCP_CLIENTS.md explains the setup for Claude Code, Claude Desktop and Cursor.",
+        "AGENTS.md section 4 has no 'planned' command that now works.",
+        "The ste-review skill passes for all changed documents."
+      ]
+    }
+  ]
+}
