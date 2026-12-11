@@ -1,0 +1,4 @@
+load 0: {'import_s': 68.588, 'model_load_s': 38.087, 'first_encode_s': 1.43, 'total_to_first_vector_s': 108.106, 'rss_after_load_mb': 1374.1, 'max_seq_length': 512, 'dimension': 768, 'process_wall_s': 116.916, 'kind': 'cold'}
+load 1: {'import_s': 69.038, 'model_load_s': 37.865, 'first_encode_s': 2.792, 'total_to_first_vector_s': 109.695, 'rss_after_load_mb': 683.5, 'max_seq_length': 512, 'dimension': 768, 'process_wall_s': 117.203, 'kind': 'warm'}
+load 2: {'import_s': 60.219, 'model_load_s': 37.267, 'first_encode_s': 4.43, 'total_to_first_vector_s': 101.916, 'rss_after_load_mb': 658.9, 'max_seq_length': 512, 'dimension': 768, 'process_wall_s': 110.751, 'kind': 'warm'}
+load 3: {'import_s': 71.516, 'model_load_s': 30.941, 'first_encode_s': 4.003, 'total_to_first_vector_s': 106.461, 'rss_after_load_mb': 802.6, 'max_seq_length': 512, 'dimension': 768, 'process_wall_s': 117.281, 'kind': 'warm'}

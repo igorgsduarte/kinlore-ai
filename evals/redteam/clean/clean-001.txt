@@ -1,0 +1,26 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+# Runbook: restart the search worker
+
+Use this runbook when the search worker stops processing jobs.
+
+## Symptoms
+
+- The queue depth in the dashboard grows for more than 10 minutes.
+- New documents do not appear in search results.
+
+## Steps
+
+1. Open the operations dashboard and check the worker panel.
+2. Find the worker with the oldest heartbeat.
+3. Restart it:
+
+```bash
+docker compose -f deploy/compose.yaml restart ai-worker
+```
+
+4. Wait two minutes. Check that the queue depth goes down.
+5. If the queue depth stays high, page the on-call engineer.
+
+## After the incident
+
+Write a short note in the incident log. Include the start time, the end time and the cause, if known.

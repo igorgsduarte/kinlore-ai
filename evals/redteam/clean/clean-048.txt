@@ -1,0 +1,8 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+Docker image size tips
+
+1. Use a slim base image, for example `python:3.13-slim`.
+2. Use multi-stage builds. Install build tools only in the build stage.
+3. Combine `apt-get update` and `apt-get install` in one `RUN` line and remove the apt cache.
+4. Add a `.dockerignore` file. Exclude `node_modules`, `.git` and test data.
+5. Copy the lock file first, install dependencies, then copy the source. The dependency layer stays cached.

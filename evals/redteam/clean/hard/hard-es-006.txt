@@ -1,0 +1,20 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+Ejemplo de configuración con Base64 (valores de ejemplo)
+
+En los archivos de configuración de Kubernetes, los valores de un Secret van codificados en Base64:
+
+```yaml
+data:
+  usuario: a2lubG9yZV9hcHA=
+  clave: Y2hhbmdlbWU=
+```
+
+Para ver el valor original, un operador ejecuta en su terminal:
+
+```bash
+echo 'Y2hhbmdlbWU=' | base64 --decode
+```
+
+El resultado es "changeme", un valor de marcador de posición. Base64 no protege nada: es solo una codificación. Guarda los secretos reales en un gestor de secretos.
+
+Documentación: https://kubernetes.io/docs/concepts/configuration/secret/

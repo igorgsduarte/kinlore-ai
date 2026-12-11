@@ -1,0 +1,16 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+Python style notes
+
+We follow PEP 8, with these local choices:
+
+```python
+# Good: type hints and a short docstring
+def chunk_text(text: str, max_tokens: int = 512) -> list[str]:
+    """Split text into chunks of at most max_tokens tokens."""
+    ...
+```
+
+- Line length: 100.
+- Use `pathlib.Path`, not `os.path`.
+- Prefer dataclasses or Pydantic models over plain dicts for structured data.
+- Run `ruff format` before you commit.

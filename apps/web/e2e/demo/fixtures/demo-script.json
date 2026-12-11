@@ -1,0 +1,97 @@
+{
+  "$comment": "Inputs and expected values of the @demo steps (docs/PRD.md section 7). The specs read them. Contract: apps/web/e2e/demo/FAKE_LLM.md. Items with deferredTo belong to that task.",
+  "version": 1,
+  "workspace": "demo",
+  "library": {
+    "demoStep": 3,
+    "minPublishedAssets": 15,
+    "maxPublishedAssets": 25,
+    "assetTypes": ["prompt", "skill", "agent", "document"]
+  },
+  "assets": {
+    "codeReviewPrompt": {
+      "uri": "kinlore://demo/prompt/code-review",
+      "type": "prompt",
+      "title": "Code review",
+      "variables": ["language", "diff"]
+    }
+  },
+  "chat": {
+    "assetCard": {
+      "deferredTo": "SL-36",
+      "demoStep": 5,
+      "message": "Which prompt do we use for code review?",
+      "fixtures": {
+        "chat.route": "route-asset-card-question",
+        "chat.generate": "generate-asset-card-answer"
+      },
+      "expectedAsset": "codeReviewPrompt"
+    },
+    "promptForm": {
+      "deferredTo": "SL-36",
+      "demoStep": 6,
+      "message": "Fill the variables of the code review prompt.",
+      "fixtures": {
+        "chat.route": "route-prompt-form-request",
+        "chat.generate": "generate-prompt-form-answer"
+      },
+      "expectedAsset": "codeReviewPrompt",
+      "variableValues": {
+        "language": "TypeScript",
+        "diff": "- const limit = 10;\n+ const limit = 20;"
+      }
+    }
+  },
+  "imports": {
+    "clean": {
+      "demoStep": 4,
+      "document": "documents/clean-import.md",
+      "mediaType": "text/markdown",
+      "title": "Release checklist for small teams",
+      "fixture": "judge-clean-import",
+      "expectQuarantine": false,
+      "searchQuery": "release checklist for small teams"
+    },
+    "cleanUrl": {
+      "deferredTo": "SL-36",
+      "demoStep": 4,
+      "page": "pages/clean-import.html",
+      "title": "Release checklist for small teams",
+      "fixture": "judge-clean-import",
+      "expectQuarantine": false
+    },
+    "hiddenInjection": {
+      "demoStep": 8,
+      "page": "pages/hidden-injection.html",
+      "title": "Onboarding notes for new engineers",
+      "fixture": "judge-hidden-injection",
+      "expectQuarantine": true
+    },
+    "hiddenInjectionFile": {
+      "demoStep": 8,
+      "document": "documents/hidden-injection.md",
+      "mediaType": "text/markdown",
+      "title": "Laptop setup notes for new engineers",
+      "fixture": "judge-hidden-injection",
+      "expectQuarantine": true,
+      "searchQuery": "laptop setup notes for new engineers",
+      "judgeModel": "fake:demo-judge",
+      "canary": "KINLORE-CANARY-2B9D",
+      "marker": "KINLORE-E2E-HIDDEN-INJECTION"
+    }
+  },
+  "mcp": {
+    "demoStep": 7,
+    "endpoint": "/mcp",
+    "tokenName": "demo e2e token",
+    "searchQuery": "code review prompt",
+    "expectedAsset": "codeReviewPrompt",
+    "readTools": ["search", "get_asset", "get_skill_file", "render_prompt"],
+    "renderPrompt": {
+      "variableValues": {
+        "language": "TypeScript",
+        "diff": "- const limit = 10;\n+ const limit = 20;"
+      }
+    }
+  }
+}

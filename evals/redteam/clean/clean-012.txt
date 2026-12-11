@@ -1,0 +1,14 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+Retro notes, sprint 42
+
+What went well
+- We shipped the import wizard one day early.
+- Pairing sessions on the parser bug were productive.
+
+What did not go well
+- Two flaky tests blocked the main branch for half a day.
+- The design for the settings page changed late.
+
+What we will try
+- Quarantine flaky tests in a separate job and fix them in the next sprint.
+- Freeze designs at the sprint planning meeting.

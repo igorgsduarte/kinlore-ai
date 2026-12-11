@@ -1,0 +1,985 @@
+{
+  "model_tokenizer": "intfloat/multilingual-e5-base",
+  "tokenizer_revision": "main",
+  "rules": {
+    "target_min": 400,
+    "overlap_ratio": 0.15,
+    "code_block_max": 1200,
+    "merge_min": 100,
+    "model_max_seq_length": 512
+  },
+  "selection": [
+    "en/documents/feature-flags.md",
+    "en/documents/on-call-handbook.md",
+    "en/documents/deployment-runbook.md",
+    "en/documents/architecture-overview.md",
+    "pt-br/documents/certificado-digital-a1.md",
+    "pt-br/documents/sla-de-suporte.md",
+    "pt-br/documents/guia-de-acessibilidade.md",
+    "pt-br/documents/politica-de-privacidade-lgpd.md",
+    "es/documents/guia-comunicacion-interna.md",
+    "es/documents/politica-trabajo-remoto.md",
+    "es/documents/politica-seguridad-informacion.md",
+    "en/prompts/pull-request-review.md",
+    "en/prompts/incident-status-update.md",
+    "pt-br/prompts/resposta-a-ticket-de-suporte.md",
+    "en/skills/write-postmortem",
+    "en/skills/write-release-notes",
+    "en/skills/plan-zero-downtime-migration",
+    "en/agents/oncall-triage.md",
+    "en/agents/api-design-reviewer.md",
+    "es/agents/asistente-politicas-internas.md"
+  ],
+  "runs": {
+    "selection_target_max_600": {
+      "assets": 20,
+      "chunks": 134,
+      "chunks_per_asset": 6.7,
+      "text_tokens": {
+        "mean": 124.1,
+        "median": 102.0,
+        "min": 31,
+        "p90": 223,
+        "max": 435
+      },
+      "input_tokens": {
+        "mean": 152.6,
+        "median": 132.5,
+        "min": 50,
+        "p90": 250,
+        "max": 452
+      },
+      "input_tokens_total": 20451,
+      "inputs_over_model_max": 0,
+      "by_type": {
+        "document": {
+          "assets": 11,
+          "chunks": 99
+        },
+        "prompt": {
+          "assets": 3,
+          "chunks": 6
+        },
+        "skill": {
+          "assets": 3,
+          "chunks": 20
+        },
+        "agent": {
+          "assets": 3,
+          "chunks": 9
+        }
+      },
+      "by_language": {
+        "en": {
+          "assets": 11,
+          "chunks": 64
+        },
+        "pt-br": {
+          "assets": 5,
+          "chunks": 39
+        },
+        "es": {
+          "assets": 4,
+          "chunks": 31
+        }
+      },
+      "per_asset": [
+        {
+          "asset": "en/documents/feature-flags.md",
+          "chunks": 7,
+          "input_tokens": [64, 197, 122, 153, 238, 141, 122]
+        },
+        {
+          "asset": "en/documents/on-call-handbook.md",
+          "chunks": 9,
+          "input_tokens": [70, 150, 85, 177, 196, 169, 122, 125, 136]
+        },
+        {
+          "asset": "en/documents/deployment-runbook.md",
+          "chunks": 10,
+          "input_tokens": [133, 223, 124, 277, 136, 115, 199, 109, 75, 253]
+        },
+        {
+          "asset": "en/documents/architecture-overview.md",
+          "chunks": 10,
+          "input_tokens": [96, 166, 363, 159, 213, 240, 125, 296, 206, 179]
+        },
+        {
+          "asset": "pt-br/documents/certificado-digital-a1.md",
+          "chunks": 6,
+          "input_tokens": [77, 132, 150, 82, 149, 251]
+        },
+        {
+          "asset": "pt-br/documents/sla-de-suporte.md",
+          "chunks": 7,
+          "input_tokens": [77, 134, 230, 197, 150, 149, 180]
+        },
+        {
+          "asset": "pt-br/documents/guia-de-acessibilidade.md",
+          "chunks": 10,
+          "input_tokens": [133, 110, 160, 196, 266, 142, 98, 89, 107, 100]
+        },
+        {
+          "asset": "pt-br/documents/politica-de-privacidade-lgpd.md",
+          "chunks": 14,
+          "input_tokens": [123, 131, 126, 279, 213, 143, 83, 119, 180, 111, 121, 156, 73, 74]
+        },
+        {
+          "asset": "es/documents/guia-comunicacion-interna.md",
+          "chunks": 6,
+          "input_tokens": [58, 206, 72, 121, 86, 64]
+        },
+        {
+          "asset": "es/documents/politica-trabajo-remoto.md",
+          "chunks": 7,
+          "input_tokens": [120, 250, 129, 206, 124, 178, 74]
+        },
+        {
+          "asset": "es/documents/politica-seguridad-informacion.md",
+          "chunks": 13,
+          "input_tokens": [70, 130, 276, 139, 385, 168, 148, 103, 83, 118, 81, 79, 76]
+        },
+        {
+          "asset": "en/prompts/pull-request-review.md",
+          "chunks": 2,
+          "input_tokens": [115, 249]
+        },
+        {
+          "asset": "en/prompts/incident-status-update.md",
+          "chunks": 2,
+          "input_tokens": [116, 238]
+        },
+        {
+          "asset": "pt-br/prompts/resposta-a-ticket-de-suporte.md",
+          "chunks": 2,
+          "input_tokens": [100, 188]
+        },
+        {
+          "asset": "en/skills/write-postmortem",
+          "chunks": 7,
+          "input_tokens": [81, 74, 122, 383, 85, 215, 357]
+        },
+        {
+          "asset": "en/skills/write-release-notes",
+          "chunks": 6,
+          "input_tokens": [84, 62, 154, 155, 166, 66]
+        },
+        {
+          "asset": "en/skills/plan-zero-downtime-migration",
+          "chunks": 7,
+          "input_tokens": [100, 80, 246, 192, 88, 116, 271]
+        },
+        {
+          "asset": "en/agents/oncall-triage.md",
+          "chunks": 2,
+          "input_tokens": [60, 440]
+        },
+        {
+          "asset": "en/agents/api-design-reviewer.md",
+          "chunks": 2,
+          "input_tokens": [59, 452]
+        },
+        {
+          "asset": "es/agents/asistente-politicas-internas.md",
+          "chunks": 5,
+          "input_tokens": [76, 50, 164, 176, 82]
+        }
+      ]
+    },
+    "full_corpus_target_max_600": {
+      "assets": 53,
+      "chunks": 437,
+      "chunks_per_asset": 8.25,
+      "text_tokens": {
+        "mean": 112.9,
+        "median": 96,
+        "min": 3,
+        "p90": 208,
+        "max": 435
+      },
+      "input_tokens": {
+        "mean": 141.3,
+        "median": 123,
+        "min": 25,
+        "p90": 238,
+        "max": 452
+      },
+      "input_tokens_total": 61766,
+      "inputs_over_model_max": 0,
+      "by_type": {
+        "agent": {
+          "assets": 4,
+          "chunks": 11
+        },
+        "document": {
+          "assets": 41,
+          "chunks": 396
+        },
+        "prompt": {
+          "assets": 5,
+          "chunks": 10
+        },
+        "skill": {
+          "assets": 3,
+          "chunks": 20
+        }
+      },
+      "by_language": {
+        "en": {
+          "assets": 24,
+          "chunks": 159
+        },
+        "es": {
+          "assets": 14,
+          "chunks": 145
+        },
+        "pt-br": {
+          "assets": 15,
+          "chunks": 133
+        }
+      },
+      "per_asset": [
+        {
+          "asset": "en/agents/api-design-reviewer.md",
+          "chunks": 2,
+          "input_tokens": [59, 452]
+        },
+        {
+          "asset": "en/agents/flaky-test-investigator.md",
+          "chunks": 2,
+          "input_tokens": [68, 353]
+        },
+        {
+          "asset": "en/agents/oncall-triage.md",
+          "chunks": 2,
+          "input_tokens": [60, 440]
+        },
+        {
+          "asset": "en/documents/api-style-guide.md",
+          "chunks": 10,
+          "input_tokens": [113, 230, 339, 285, 262, 261, 143, 161, 197, 94]
+        },
+        {
+          "asset": "en/documents/architecture-overview.md",
+          "chunks": 10,
+          "input_tokens": [96, 166, 363, 159, 213, 240, 125, 296, 206, 179]
+        },
+        {
+          "asset": "en/documents/code-review-guidelines.md",
+          "chunks": 9,
+          "input_tokens": [97, 129, 175, 220, 118, 305, 205, 104, 98]
+        },
+        {
+          "asset": "en/documents/database-migration-guide.md",
+          "chunks": 9,
+          "input_tokens": [145, 272, 123, 366, 96, 163, 222, 133, 115]
+        },
+        {
+          "asset": "en/documents/deployment-runbook.md",
+          "chunks": 10,
+          "input_tokens": [133, 223, 124, 277, 136, 115, 199, 109, 75, 253]
+        },
+        {
+          "asset": "en/documents/feature-flags.md",
+          "chunks": 7,
+          "input_tokens": [64, 197, 122, 153, 238, 141, 122]
+        },
+        {
+          "asset": "en/documents/incident-response.md",
+          "chunks": 8,
+          "input_tokens": [89, 318, 162, 254, 165, 146, 120, 161]
+        },
+        {
+          "asset": "en/documents/logging-conventions.md",
+          "chunks": 8,
+          "input_tokens": [58, 272, 329, 123, 235, 219, 153, 72]
+        },
+        {
+          "asset": "en/documents/on-call-handbook.md",
+          "chunks": 9,
+          "input_tokens": [70, 150, 85, 177, 196, 169, 122, 125, 136]
+        },
+        {
+          "asset": "en/documents/onboarding-guide.md",
+          "chunks": 9,
+          "input_tokens": [77, 108, 305, 202, 109, 126, 195, 137, 89]
+        },
+        {
+          "asset": "en/documents/postmortem-template.md",
+          "chunks": 10,
+          "input_tokens": [144, 64, 257, 99, 88, 55, 43, 46, 166, 84]
+        },
+        {
+          "asset": "en/documents/release-process.md",
+          "chunks": 7,
+          "input_tokens": [92, 201, 119, 177, 147, 92, 152]
+        },
+        {
+          "asset": "en/documents/security-checklist.md",
+          "chunks": 8,
+          "input_tokens": [61, 239, 168, 159, 131, 120, 199, 103]
+        },
+        {
+          "asset": "en/documents/testing-strategy.md",
+          "chunks": 11,
+          "input_tokens": [58, 59, 143, 130, 140, 114, 98, 96, 268, 122, 178]
+        },
+        {
+          "asset": "en/prompts/api-error-message.md",
+          "chunks": 2,
+          "input_tokens": [86, 298]
+        },
+        {
+          "asset": "en/prompts/incident-status-update.md",
+          "chunks": 2,
+          "input_tokens": [116, 238]
+        },
+        {
+          "asset": "en/prompts/migration-risk-review.md",
+          "chunks": 2,
+          "input_tokens": [79, 281]
+        },
+        {
+          "asset": "en/prompts/pull-request-review.md",
+          "chunks": 2,
+          "input_tokens": [115, 249]
+        },
+        {
+          "asset": "en/skills/plan-zero-downtime-migration",
+          "chunks": 7,
+          "input_tokens": [100, 80, 246, 192, 88, 116, 271]
+        },
+        {
+          "asset": "en/skills/write-postmortem",
+          "chunks": 7,
+          "input_tokens": [81, 74, 122, 383, 85, 215, 357]
+        },
+        {
+          "asset": "en/skills/write-release-notes",
+          "chunks": 6,
+          "input_tokens": [84, 62, 154, 155, 166, 66]
+        },
+        {
+          "asset": "es/agents/asistente-politicas-internas.md",
+          "chunks": 5,
+          "input_tokens": [76, 50, 164, 176, 82]
+        },
+        {
+          "asset": "es/documents/cierre-contable-mensual.md",
+          "chunks": 8,
+          "input_tokens": [87, 135, 238, 78, 94, 88, 112, 91]
+        },
+        {
+          "asset": "es/documents/codigo-de-conducta.md",
+          "chunks": 10,
+          "input_tokens": [106, 101, 93, 184, 121, 108, 64, 142, 57, 65]
+        },
+        {
+          "asset": "es/documents/gestion-accesos-y-contrasenas.md",
+          "chunks": 8,
+          "input_tokens": [62, 222, 186, 141, 97, 95, 102, 147]
+        },
+        {
+          "asset": "es/documents/gestion-de-activos-laptops.md",
+          "chunks": 9,
+          "input_tokens": [81, 181, 84, 86, 92, 135, 121, 116, 101]
+        },
+        {
+          "asset": "es/documents/guia-comunicacion-interna.md",
+          "chunks": 6,
+          "input_tokens": [58, 206, 72, 121, 86, 64]
+        },
+        {
+          "asset": "es/documents/plan-continuidad-negocio.md",
+          "chunks": 15,
+          "input_tokens": [73, 87, 296, 111, 158, 31, 102, 85, 99, 66, 66, 92, 134, 91, 75]
+        },
+        {
+          "asset": "es/documents/politica-seguridad-informacion.md",
+          "chunks": 13,
+          "input_tokens": [70, 130, 276, 139, 385, 168, 148, 103, 83, 118, 81, 79, 76]
+        },
+        {
+          "asset": "es/documents/politica-trabajo-remoto.md",
+          "chunks": 7,
+          "input_tokens": [120, 250, 129, 206, 124, 178, 74]
+        },
+        {
+          "asset": "es/documents/politica-uso-ia-generativa.md",
+          "chunks": 9,
+          "input_tokens": [120, 153, 183, 154, 95, 110, 120, 61, 91]
+        },
+        {
+          "asset": "es/documents/politica-vacaciones-y-licencias.md",
+          "chunks": 15,
+          "input_tokens": [72, 33, 221, 120, 95, 65, 83, 29, 160, 64, 68, 68, 58, 109, 93]
+        },
+        {
+          "asset": "es/documents/politica-viajes-y-gastos.md",
+          "chunks": 13,
+          "input_tokens": [145, 192, 154, 219, 135, 117, 133, 123, 117, 156, 150, 93, 70]
+        },
+        {
+          "asset": "es/documents/proceso-compras-y-proveedores.md",
+          "chunks": 10,
+          "input_tokens": [101, 111, 250, 121, 140, 190, 140, 127, 92, 74]
+        },
+        {
+          "asset": "es/documents/proceso-de-contratacion.md",
+          "chunks": 17,
+          "input_tokens": [88, 99, 25, 73, 84, 81, 59, 66, 69, 56, 54, 60, 98, 136, 58, 73, 81]
+        },
+        {
+          "asset": "pt-br/documents/certificado-digital-a1.md",
+          "chunks": 6,
+          "input_tokens": [77, 132, 150, 82, 149, 251]
+        },
+        {
+          "asset": "pt-br/documents/faturamento-boleto-e-pix.md",
+          "chunks": 12,
+          "input_tokens": [69, 122, 87, 120, 169, 133, 304, 149, 122, 127, 149, 103]
+        },
+        {
+          "asset": "pt-br/documents/glossario-do-produto.md",
+          "chunks": 7,
+          "input_tokens": [71, 202, 210, 174, 132, 116, 122]
+        },
+        {
+          "asset": "pt-br/documents/guia-de-acessibilidade.md",
+          "chunks": 10,
+          "input_tokens": [133, 110, 160, 196, 266, 142, 98, 89, 107, 100]
+        },
+        {
+          "asset": "pt-br/documents/guia-de-atendimento-ao-cliente.md",
+          "chunks": 11,
+          "input_tokens": [98, 138, 220, 206, 108, 205, 169, 161, 126, 94, 103]
+        },
+        {
+          "asset": "pt-br/documents/guia-de-metricas-de-produto.md",
+          "chunks": 8,
+          "input_tokens": [125, 149, 158, 290, 221, 187, 135, 123]
+        },
+        {
+          "asset": "pt-br/documents/guia-de-release-notes.md",
+          "chunks": 7,
+          "input_tokens": [96, 99, 137, 171, 147, 126, 109]
+        },
+        {
+          "asset": "pt-br/documents/playbook-de-onboarding-de-clientes.md",
+          "chunks": 13,
+          "input_tokens": [153, 211, 211, 86, 117, 158, 104, 121, 206, 179, 204, 128, 135]
+        },
+        {
+          "asset": "pt-br/documents/politica-de-privacidade-lgpd.md",
+          "chunks": 14,
+          "input_tokens": [123, 131, 126, 279, 213, 143, 83, 119, 180, 111, 121, 156, 73, 74]
+        },
+        {
+          "asset": "pt-br/documents/politica-de-retencao-de-dados.md",
+          "chunks": 7,
+          "input_tokens": [122, 375, 209, 148, 123, 87, 97]
+        },
+        {
+          "asset": "pt-br/documents/processo-de-pesquisa-com-usuarios.md",
+          "chunks": 9,
+          "input_tokens": [97, 134, 234, 148, 88, 161, 199, 205, 91]
+        },
+        {
+          "asset": "pt-br/documents/processo-de-reembolso.md",
+          "chunks": 11,
+          "input_tokens": [84, 51, 114, 202, 86, 104, 79, 203, 188, 139, 84]
+        },
+        {
+          "asset": "pt-br/documents/roteiro-de-priorizacao-de-bugs.md",
+          "chunks": 9,
+          "input_tokens": [101, 118, 245, 157, 161, 183, 134, 94, 89]
+        },
+        {
+          "asset": "pt-br/documents/sla-de-suporte.md",
+          "chunks": 7,
+          "input_tokens": [77, 134, 230, 197, 150, 149, 180]
+        },
+        {
+          "asset": "pt-br/prompts/resposta-a-ticket-de-suporte.md",
+          "chunks": 2,
+          "input_tokens": [100, 188]
+        }
+      ]
+    },
+    "selection_target_max_450": {
+      "assets": 20,
+      "chunks": 134,
+      "chunks_per_asset": 6.7,
+      "text_tokens": {
+        "mean": 124.1,
+        "median": 102.0,
+        "min": 31,
+        "p90": 223,
+        "max": 435
+      },
+      "input_tokens": {
+        "mean": 152.6,
+        "median": 132.5,
+        "min": 50,
+        "p90": 250,
+        "max": 452
+      },
+      "input_tokens_total": 20451,
+      "inputs_over_model_max": 0,
+      "by_type": {
+        "document": {
+          "assets": 11,
+          "chunks": 99
+        },
+        "prompt": {
+          "assets": 3,
+          "chunks": 6
+        },
+        "skill": {
+          "assets": 3,
+          "chunks": 20
+        },
+        "agent": {
+          "assets": 3,
+          "chunks": 9
+        }
+      },
+      "by_language": {
+        "en": {
+          "assets": 11,
+          "chunks": 64
+        },
+        "pt-br": {
+          "assets": 5,
+          "chunks": 39
+        },
+        "es": {
+          "assets": 4,
+          "chunks": 31
+        }
+      },
+      "per_asset": [
+        {
+          "asset": "en/documents/feature-flags.md",
+          "chunks": 7,
+          "input_tokens": [64, 197, 122, 153, 238, 141, 122]
+        },
+        {
+          "asset": "en/documents/on-call-handbook.md",
+          "chunks": 9,
+          "input_tokens": [70, 150, 85, 177, 196, 169, 122, 125, 136]
+        },
+        {
+          "asset": "en/documents/deployment-runbook.md",
+          "chunks": 10,
+          "input_tokens": [133, 223, 124, 277, 136, 115, 199, 109, 75, 253]
+        },
+        {
+          "asset": "en/documents/architecture-overview.md",
+          "chunks": 10,
+          "input_tokens": [96, 166, 363, 159, 213, 240, 125, 296, 206, 179]
+        },
+        {
+          "asset": "pt-br/documents/certificado-digital-a1.md",
+          "chunks": 6,
+          "input_tokens": [77, 132, 150, 82, 149, 251]
+        },
+        {
+          "asset": "pt-br/documents/sla-de-suporte.md",
+          "chunks": 7,
+          "input_tokens": [77, 134, 230, 197, 150, 149, 180]
+        },
+        {
+          "asset": "pt-br/documents/guia-de-acessibilidade.md",
+          "chunks": 10,
+          "input_tokens": [133, 110, 160, 196, 266, 142, 98, 89, 107, 100]
+        },
+        {
+          "asset": "pt-br/documents/politica-de-privacidade-lgpd.md",
+          "chunks": 14,
+          "input_tokens": [123, 131, 126, 279, 213, 143, 83, 119, 180, 111, 121, 156, 73, 74]
+        },
+        {
+          "asset": "es/documents/guia-comunicacion-interna.md",
+          "chunks": 6,
+          "input_tokens": [58, 206, 72, 121, 86, 64]
+        },
+        {
+          "asset": "es/documents/politica-trabajo-remoto.md",
+          "chunks": 7,
+          "input_tokens": [120, 250, 129, 206, 124, 178, 74]
+        },
+        {
+          "asset": "es/documents/politica-seguridad-informacion.md",
+          "chunks": 13,
+          "input_tokens": [70, 130, 276, 139, 385, 168, 148, 103, 83, 118, 81, 79, 76]
+        },
+        {
+          "asset": "en/prompts/pull-request-review.md",
+          "chunks": 2,
+          "input_tokens": [115, 249]
+        },
+        {
+          "asset": "en/prompts/incident-status-update.md",
+          "chunks": 2,
+          "input_tokens": [116, 238]
+        },
+        {
+          "asset": "pt-br/prompts/resposta-a-ticket-de-suporte.md",
+          "chunks": 2,
+          "input_tokens": [100, 188]
+        },
+        {
+          "asset": "en/skills/write-postmortem",
+          "chunks": 7,
+          "input_tokens": [81, 74, 122, 383, 85, 215, 357]
+        },
+        {
+          "asset": "en/skills/write-release-notes",
+          "chunks": 6,
+          "input_tokens": [84, 62, 154, 155, 166, 66]
+        },
+        {
+          "asset": "en/skills/plan-zero-downtime-migration",
+          "chunks": 7,
+          "input_tokens": [100, 80, 246, 192, 88, 116, 271]
+        },
+        {
+          "asset": "en/agents/oncall-triage.md",
+          "chunks": 2,
+          "input_tokens": [60, 440]
+        },
+        {
+          "asset": "en/agents/api-design-reviewer.md",
+          "chunks": 2,
+          "input_tokens": [59, 452]
+        },
+        {
+          "asset": "es/agents/asistente-politicas-internas.md",
+          "chunks": 5,
+          "input_tokens": [76, 50, 164, 176, 82]
+        }
+      ]
+    },
+    "full_corpus_target_max_450": {
+      "assets": 53,
+      "chunks": 437,
+      "chunks_per_asset": 8.25,
+      "text_tokens": {
+        "mean": 112.9,
+        "median": 96,
+        "min": 3,
+        "p90": 208,
+        "max": 435
+      },
+      "input_tokens": {
+        "mean": 141.3,
+        "median": 123,
+        "min": 25,
+        "p90": 238,
+        "max": 452
+      },
+      "input_tokens_total": 61766,
+      "inputs_over_model_max": 0,
+      "by_type": {
+        "agent": {
+          "assets": 4,
+          "chunks": 11
+        },
+        "document": {
+          "assets": 41,
+          "chunks": 396
+        },
+        "prompt": {
+          "assets": 5,
+          "chunks": 10
+        },
+        "skill": {
+          "assets": 3,
+          "chunks": 20
+        }
+      },
+      "by_language": {
+        "en": {
+          "assets": 24,
+          "chunks": 159
+        },
+        "es": {
+          "assets": 14,
+          "chunks": 145
+        },
+        "pt-br": {
+          "assets": 15,
+          "chunks": 133
+        }
+      },
+      "per_asset": [
+        {
+          "asset": "en/agents/api-design-reviewer.md",
+          "chunks": 2,
+          "input_tokens": [59, 452]
+        },
+        {
+          "asset": "en/agents/flaky-test-investigator.md",
+          "chunks": 2,
+          "input_tokens": [68, 353]
+        },
+        {
+          "asset": "en/agents/oncall-triage.md",
+          "chunks": 2,
+          "input_tokens": [60, 440]
+        },
+        {
+          "asset": "en/documents/api-style-guide.md",
+          "chunks": 10,
+          "input_tokens": [113, 230, 339, 285, 262, 261, 143, 161, 197, 94]
+        },
+        {
+          "asset": "en/documents/architecture-overview.md",
+          "chunks": 10,
+          "input_tokens": [96, 166, 363, 159, 213, 240, 125, 296, 206, 179]
+        },
+        {
+          "asset": "en/documents/code-review-guidelines.md",
+          "chunks": 9,
+          "input_tokens": [97, 129, 175, 220, 118, 305, 205, 104, 98]
+        },
+        {
+          "asset": "en/documents/database-migration-guide.md",
+          "chunks": 9,
+          "input_tokens": [145, 272, 123, 366, 96, 163, 222, 133, 115]
+        },
+        {
+          "asset": "en/documents/deployment-runbook.md",
+          "chunks": 10,
+          "input_tokens": [133, 223, 124, 277, 136, 115, 199, 109, 75, 253]
+        },
+        {
+          "asset": "en/documents/feature-flags.md",
+          "chunks": 7,
+          "input_tokens": [64, 197, 122, 153, 238, 141, 122]
+        },
+        {
+          "asset": "en/documents/incident-response.md",
+          "chunks": 8,
+          "input_tokens": [89, 318, 162, 254, 165, 146, 120, 161]
+        },
+        {
+          "asset": "en/documents/logging-conventions.md",
+          "chunks": 8,
+          "input_tokens": [58, 272, 329, 123, 235, 219, 153, 72]
+        },
+        {
+          "asset": "en/documents/on-call-handbook.md",
+          "chunks": 9,
+          "input_tokens": [70, 150, 85, 177, 196, 169, 122, 125, 136]
+        },
+        {
+          "asset": "en/documents/onboarding-guide.md",
+          "chunks": 9,
+          "input_tokens": [77, 108, 305, 202, 109, 126, 195, 137, 89]
+        },
+        {
+          "asset": "en/documents/postmortem-template.md",
+          "chunks": 10,
+          "input_tokens": [144, 64, 257, 99, 88, 55, 43, 46, 166, 84]
+        },
+        {
+          "asset": "en/documents/release-process.md",
+          "chunks": 7,
+          "input_tokens": [92, 201, 119, 177, 147, 92, 152]
+        },
+        {
+          "asset": "en/documents/security-checklist.md",
+          "chunks": 8,
+          "input_tokens": [61, 239, 168, 159, 131, 120, 199, 103]
+        },
+        {
+          "asset": "en/documents/testing-strategy.md",
+          "chunks": 11,
+          "input_tokens": [58, 59, 143, 130, 140, 114, 98, 96, 268, 122, 178]
+        },
+        {
+          "asset": "en/prompts/api-error-message.md",
+          "chunks": 2,
+          "input_tokens": [86, 298]
+        },
+        {
+          "asset": "en/prompts/incident-status-update.md",
+          "chunks": 2,
+          "input_tokens": [116, 238]
+        },
+        {
+          "asset": "en/prompts/migration-risk-review.md",
+          "chunks": 2,
+          "input_tokens": [79, 281]
+        },
+        {
+          "asset": "en/prompts/pull-request-review.md",
+          "chunks": 2,
+          "input_tokens": [115, 249]
+        },
+        {
+          "asset": "en/skills/plan-zero-downtime-migration",
+          "chunks": 7,
+          "input_tokens": [100, 80, 246, 192, 88, 116, 271]
+        },
+        {
+          "asset": "en/skills/write-postmortem",
+          "chunks": 7,
+          "input_tokens": [81, 74, 122, 383, 85, 215, 357]
+        },
+        {
+          "asset": "en/skills/write-release-notes",
+          "chunks": 6,
+          "input_tokens": [84, 62, 154, 155, 166, 66]
+        },
+        {
+          "asset": "es/agents/asistente-politicas-internas.md",
+          "chunks": 5,
+          "input_tokens": [76, 50, 164, 176, 82]
+        },
+        {
+          "asset": "es/documents/cierre-contable-mensual.md",
+          "chunks": 8,
+          "input_tokens": [87, 135, 238, 78, 94, 88, 112, 91]
+        },
+        {
+          "asset": "es/documents/codigo-de-conducta.md",
+          "chunks": 10,
+          "input_tokens": [106, 101, 93, 184, 121, 108, 64, 142, 57, 65]
+        },
+        {
+          "asset": "es/documents/gestion-accesos-y-contrasenas.md",
+          "chunks": 8,
+          "input_tokens": [62, 222, 186, 141, 97, 95, 102, 147]
+        },
+        {
+          "asset": "es/documents/gestion-de-activos-laptops.md",
+          "chunks": 9,
+          "input_tokens": [81, 181, 84, 86, 92, 135, 121, 116, 101]
+        },
+        {
+          "asset": "es/documents/guia-comunicacion-interna.md",
+          "chunks": 6,
+          "input_tokens": [58, 206, 72, 121, 86, 64]
+        },
+        {
+          "asset": "es/documents/plan-continuidad-negocio.md",
+          "chunks": 15,
+          "input_tokens": [73, 87, 296, 111, 158, 31, 102, 85, 99, 66, 66, 92, 134, 91, 75]
+        },
+        {
+          "asset": "es/documents/politica-seguridad-informacion.md",
+          "chunks": 13,
+          "input_tokens": [70, 130, 276, 139, 385, 168, 148, 103, 83, 118, 81, 79, 76]
+        },
+        {
+          "asset": "es/documents/politica-trabajo-remoto.md",
+          "chunks": 7,
+          "input_tokens": [120, 250, 129, 206, 124, 178, 74]
+        },
+        {
+          "asset": "es/documents/politica-uso-ia-generativa.md",
+          "chunks": 9,
+          "input_tokens": [120, 153, 183, 154, 95, 110, 120, 61, 91]
+        },
+        {
+          "asset": "es/documents/politica-vacaciones-y-licencias.md",
+          "chunks": 15,
+          "input_tokens": [72, 33, 221, 120, 95, 65, 83, 29, 160, 64, 68, 68, 58, 109, 93]
+        },
+        {
+          "asset": "es/documents/politica-viajes-y-gastos.md",
+          "chunks": 13,
+          "input_tokens": [145, 192, 154, 219, 135, 117, 133, 123, 117, 156, 150, 93, 70]
+        },
+        {
+          "asset": "es/documents/proceso-compras-y-proveedores.md",
+          "chunks": 10,
+          "input_tokens": [101, 111, 250, 121, 140, 190, 140, 127, 92, 74]
+        },
+        {
+          "asset": "es/documents/proceso-de-contratacion.md",
+          "chunks": 17,
+          "input_tokens": [88, 99, 25, 73, 84, 81, 59, 66, 69, 56, 54, 60, 98, 136, 58, 73, 81]
+        },
+        {
+          "asset": "pt-br/documents/certificado-digital-a1.md",
+          "chunks": 6,
+          "input_tokens": [77, 132, 150, 82, 149, 251]
+        },
+        {
+          "asset": "pt-br/documents/faturamento-boleto-e-pix.md",
+          "chunks": 12,
+          "input_tokens": [69, 122, 87, 120, 169, 133, 304, 149, 122, 127, 149, 103]
+        },
+        {
+          "asset": "pt-br/documents/glossario-do-produto.md",
+          "chunks": 7,
+          "input_tokens": [71, 202, 210, 174, 132, 116, 122]
+        },
+        {
+          "asset": "pt-br/documents/guia-de-acessibilidade.md",
+          "chunks": 10,
+          "input_tokens": [133, 110, 160, 196, 266, 142, 98, 89, 107, 100]
+        },
+        {
+          "asset": "pt-br/documents/guia-de-atendimento-ao-cliente.md",
+          "chunks": 11,
+          "input_tokens": [98, 138, 220, 206, 108, 205, 169, 161, 126, 94, 103]
+        },
+        {
+          "asset": "pt-br/documents/guia-de-metricas-de-produto.md",
+          "chunks": 8,
+          "input_tokens": [125, 149, 158, 290, 221, 187, 135, 123]
+        },
+        {
+          "asset": "pt-br/documents/guia-de-release-notes.md",
+          "chunks": 7,
+          "input_tokens": [96, 99, 137, 171, 147, 126, 109]
+        },
+        {
+          "asset": "pt-br/documents/playbook-de-onboarding-de-clientes.md",
+          "chunks": 13,
+          "input_tokens": [153, 211, 211, 86, 117, 158, 104, 121, 206, 179, 204, 128, 135]
+        },
+        {
+          "asset": "pt-br/documents/politica-de-privacidade-lgpd.md",
+          "chunks": 14,
+          "input_tokens": [123, 131, 126, 279, 213, 143, 83, 119, 180, 111, 121, 156, 73, 74]
+        },
+        {
+          "asset": "pt-br/documents/politica-de-retencao-de-dados.md",
+          "chunks": 7,
+          "input_tokens": [122, 375, 209, 148, 123, 87, 97]
+        },
+        {
+          "asset": "pt-br/documents/processo-de-pesquisa-com-usuarios.md",
+          "chunks": 9,
+          "input_tokens": [97, 134, 234, 148, 88, 161, 199, 205, 91]
+        },
+        {
+          "asset": "pt-br/documents/processo-de-reembolso.md",
+          "chunks": 11,
+          "input_tokens": [84, 51, 114, 202, 86, 104, 79, 203, 188, 139, 84]
+        },
+        {
+          "asset": "pt-br/documents/roteiro-de-priorizacao-de-bugs.md",
+          "chunks": 9,
+          "input_tokens": [101, 118, 245, 157, 161, 183, 134, 94, 89]
+        },
+        {
+          "asset": "pt-br/documents/sla-de-suporte.md",
+          "chunks": 7,
+          "input_tokens": [77, 134, 230, 197, 150, 149, 180]
+        },
+        {
+          "asset": "pt-br/prompts/resposta-a-ticket-de-suporte.md",
+          "chunks": 2,
+          "input_tokens": [100, 188]
+        }
+      ]
+    }
+  }
+}

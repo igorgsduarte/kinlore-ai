@@ -1,0 +1,9 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+Accessibility basics for our UI
+
+- Every image has alt text. Decorative images use an empty alt.
+- All actions work with the keyboard. The focus ring stays visible.
+- Text contrast is at least 4.5:1.
+- Form fields have visible labels, not only placeholders.
+- Error messages say what went wrong and how to fix it.
+- Test new screens with a screen reader before release.

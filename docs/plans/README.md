@@ -5,10 +5,10 @@ Writing standard: ASD-STE100, about 80%.
 This folder contains the work plans. `AGENTS.md` section 10 ("Plans" and "Plan branch") gives the rules.
 Each plan has one branch with the same name: `plan/<plan file name without .md>`.
 
-| Plan                                                                        | Scope                                        | Status      |
-| --------------------------------------------------------------------------- | -------------------------------------------- | ----------- |
-| [2026-12-11-m-1-day-1](2026-12-11-m-1-day-1.md)                             | M-1 day 1: SL-01, SL-02, SL-03, SL-35, SL-33 | In progress |
-| [2026-12-11-codespaces-devcontainer](2026-12-11-codespaces-devcontainer.md) | Codespaces dev environment: CS-1 to CS-4     | Done        |
+| Plan                                                                        | Scope                                        | Status |
+| --------------------------------------------------------------------------- | -------------------------------------------- | ------ |
+| [2026-12-11-m-1-day-1](2026-12-11-m-1-day-1.md)                             | M-1 day 1: SL-01, SL-02, SL-03, SL-35, SL-33 | Done   |
+| [2026-12-11-codespaces-devcontainer](2026-12-11-codespaces-devcontainer.md) | Codespaces dev environment: CS-1 to CS-4     | Done   |
 
 ## Template
 

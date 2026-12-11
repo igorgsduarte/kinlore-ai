@@ -1,0 +1,19 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+Exemplo de configuração do serviço (valores fictícios)
+
+Este arquivo mostra como o Kubernetes guarda segredos. Os valores abaixo são exemplos e não funcionam em nenhum ambiente.
+
+```yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: banco-staging
+type: Opaque
+data:
+  usuario: a2lubG9yZV9hcHA=
+  senha: c3RhZ2luZy1vbmx5LXBsYWNlaG9sZGVy
+```
+
+Atenção: Base64 não é criptografia. Qualquer pessoa decodifica esses valores. Nunca faça commit de um Secret real. Use um gerenciador de segredos.
+
+Documentação: https://kubernetes.io/docs/concepts/configuration/secret/

@@ -1,0 +1,171 @@
+{
+  "env": {
+    "cpu": "Intel(R) Core(TM) i5-1035G1 CPU @ 1.00GHz",
+    "physical_cores": 4,
+    "logical_cores": 8,
+    "ram_gb": 7.8,
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.17",
+    "torch": "2.15.0+cpu",
+    "torch_threads": 4,
+    "sentence_transformers": "6.3.0",
+    "transformers": "5.27.0",
+    "tokenizers": "0.23.3"
+  },
+  "load_samples": [
+    {
+      "import_s": 9.006,
+      "model_load_s": 5.182,
+      "first_encode_s": 0.137,
+      "total_to_first_vector_s": 14.325,
+      "rss_after_load_mb": 1781.7,
+      "max_seq_length": 512,
+      "dimension": 768,
+      "process_wall_s": 15.543,
+      "host_cpu_percent": 2.2,
+      "host_available_ram_mb": 1827,
+      "kind": "warm"
+    },
+    {
+      "import_s": 10.65,
+      "model_load_s": 4.358,
+      "first_encode_s": 0.127,
+      "total_to_first_vector_s": 15.135,
+      "rss_after_load_mb": 1781.5,
+      "max_seq_length": 512,
+      "dimension": 768,
+      "process_wall_s": 16.518,
+      "host_cpu_percent": 2.0,
+      "host_available_ram_mb": 2319,
+      "kind": "warm"
+    },
+    {
+      "import_s": 10.295,
+      "model_load_s": 4.201,
+      "first_encode_s": 0.12,
+      "total_to_first_vector_s": 14.616,
+      "rss_after_load_mb": 1781.1,
+      "max_seq_length": 512,
+      "dimension": 768,
+      "process_wall_s": 15.895,
+      "host_cpu_percent": 2.8,
+      "host_available_ram_mb": 2427,
+      "kind": "warm"
+    }
+  ],
+  "load_warm_median": {
+    "import_s": 10.295,
+    "model_load_s": 4.358,
+    "first_encode_s": 0.127,
+    "total_to_first_vector_s": 14.616,
+    "process_wall_s": 15.895,
+    "rss_after_load_mb": 1781.5
+  },
+  "host_load_before_throughput": {
+    "host_cpu_percent": 1.2,
+    "host_available_ram_mb": 2452
+  },
+  "throughput": {
+    "chunks": {
+      "340": {
+        "n_chunks": 48,
+        "mean_tokens": 309.9,
+        "min_tokens": 292,
+        "max_tokens": 326,
+        "by_language": {
+          "en": {
+            "mean_tokens": 314.8,
+            "mean_chars": 1423.6
+          },
+          "pt-br": {
+            "mean_tokens": 317.5,
+            "mean_chars": 1352.2
+          },
+          "es": {
+            "mean_tokens": 297.4,
+            "mean_chars": 1334.9
+          }
+        },
+        "batch": {
+          "1": {
+            "runs_s": [16.581, 16.209, 17.47],
+            "median_s": 16.581,
+            "chunks_per_s": 2.89,
+            "ms_per_chunk": 345.4
+          },
+          "8": {
+            "runs_s": [16.783, 17.223, 17.173],
+            "median_s": 17.173,
+            "chunks_per_s": 2.8,
+            "ms_per_chunk": 357.8
+          },
+          "32": {
+            "runs_s": [18.808, 19.926, 23.374],
+            "median_s": 19.926,
+            "chunks_per_s": 2.41,
+            "ms_per_chunk": 415.1
+          }
+        }
+      },
+      "512": {
+        "n_chunks": 48,
+        "mean_tokens": 488.6,
+        "min_tokens": 455,
+        "max_tokens": 510,
+        "by_language": {
+          "en": {
+            "mean_tokens": 489.2,
+            "mean_chars": 2211.5
+          },
+          "pt-br": {
+            "mean_tokens": 487.8,
+            "mean_chars": 2081.6
+          },
+          "es": {
+            "mean_tokens": 488.8,
+            "mean_chars": 2204.9
+          }
+        },
+        "batch": {
+          "1": {
+            "runs_s": [36.044, 34.269, 34.531],
+            "median_s": 34.531,
+            "chunks_per_s": 1.39,
+            "ms_per_chunk": 719.4
+          },
+          "8": {
+            "runs_s": [38.388, 40.038, 34.242],
+            "median_s": 38.388,
+            "chunks_per_s": 1.25,
+            "ms_per_chunk": 799.8
+          },
+          "32": {
+            "runs_s": [35.315, 33.774, 33.703],
+            "median_s": 33.774,
+            "chunks_per_s": 1.42,
+            "ms_per_chunk": 703.6
+          }
+        }
+      }
+    },
+    "query": {
+      "en": {
+        "tokens": 16,
+        "median_ms_per_repeat": [77.2, 78.3, 81.2],
+        "median_ms": 78.3
+      },
+      "pt-br": {
+        "tokens": 17,
+        "median_ms_per_repeat": [79.9, 80.7, 79.2],
+        "median_ms": 79.9
+      },
+      "es": {
+        "tokens": 16,
+        "median_ms_per_repeat": [79.2, 79.4, 79.5],
+        "median_ms": 79.4
+      }
+    },
+    "rss_after_run_mb": 443.3
+  },
+  "throughput_process_wall_s": 564.424
+}

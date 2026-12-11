@@ -1,0 +1,6 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+Security awareness reminder
+
+Phishing emails often look urgent. Before you click a link, check the sender address and hover over the link to see the real target. Our IT team never asks for your password by email or chat.
+
+If you think you clicked a bad link, report it in the #security channel right away. Reporting early is always better, and nobody gets in trouble for a report.

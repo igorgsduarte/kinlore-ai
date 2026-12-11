@@ -1,1 +1,106 @@
-{"id":"q-example","query":"How do we review pull requests?","language":"en","expected":["kinlore://demo/prompt/code-review"],"split":"dev"}
+{"id":"q-en-001","query":"What's the biggest page size I can ask for on a list endpoint, and how long is a page token valid?","language":"en","expected":["kinlore://eval/document/api-style-guide"],"split":"test"}
+{"id":"q-en-002","query":"Are we allowed to use PUT to update a resource in the merchant API?","language":"en","expected":["kinlore://eval/document/api-style-guide"],"split":"test"}
+{"id":"q-en-003","query":"How many approvals does a ledger-api pull request need before I can merge it?","language":"en","expected":["kinlore://eval/document/code-review-guidelines"],"split":"test"}
+{"id":"q-en-004","query":"I need to add an index to the entries table without blocking writes. How do I do that safely?","language":"en","expected":["kinlore://eval/document/database-migration-guide","kinlore://eval/skill/plan-zero-downtime-migration","kinlore://eval/prompt/migration-risk-review"],"split":"test"}
+{"id":"q-en-005","query":"How long does the canary run and how much traffic does it get?","language":"en","expected":["kinlore://eval/document/deployment-runbook"],"split":"test"}
+{"id":"q-en-006","query":"Can I push a deploy to production on Friday afternoon?","language":"en","expected":["kinlore://eval/document/deployment-runbook"],"split":"test"}
+{"id":"q-en-007","query":"If Beacon is unreachable, what value should a kill switch fall back to?","language":"en","expected":["kinlore://eval/document/feature-flags"],"split":"test"}
+{"id":"q-en-008","query":"Who can approve failing over to the other region during an outage?","language":"en","expected":["kinlore://eval/document/incident-response","kinlore://eval/document/architecture-overview","kinlore://eval/agent/oncall-triage"],"split":"test"}
+{"id":"q-en-009","query":"Which log fields get redacted automatically, and how does an IBAN show up in the logs?","language":"en","expected":["kinlore://eval/document/logging-conventions"],"split":"test"}
+{"id":"q-en-010","query":"how long do we keep application logs before they move to the archive","language":"en","expected":["kinlore://eval/document/logging-conventions"],"split":"test"}
+{"id":"q-en-011","query":"What does the bootstrap script install on my new laptop?","language":"en","expected":["kinlore://eval/document/onboarding-guide"],"split":"test"}
+{"id":"q-en-012","query":"On what day and time does the on-call week hand over?","language":"en","expected":["kinlore://eval/document/on-call-handbook"],"split":"test"}
+{"id":"q-en-013","query":"I got paged at 3am and worked for an hour. Do I get any time off?","language":"en","expected":["kinlore://eval/document/on-call-handbook"],"split":"test"}
+{"id":"q-en-014","query":"When is the writeup for a SEV2 due and what sections should it have?","language":"en","expected":["kinlore://eval/document/postmortem-template","kinlore://eval/document/incident-response","kinlore://eval/skill/write-postmortem"],"split":"test"}
+{"id":"q-en-015","query":"When does the code freeze happen for the release train, and how are version numbers built?","language":"en","expected":["kinlore://eval/document/release-process"],"split":"test"}
+{"id":"q-en-016","query":"How quickly do we have to patch a dependency with a critical CVE?","language":"en","expected":["kinlore://eval/document/security-checklist"],"split":"test"}
+{"id":"q-en-017","query":"Where do service secrets live and how often do database passwords rotate?","language":"en","expected":["kinlore://eval/document/security-checklist"],"split":"test"}
+{"id":"q-en-018","query":"What happens to a test that keeps failing randomly in CI?","language":"en","expected":["kinlore://eval/document/testing-strategy","kinlore://eval/agent/flaky-test-investigator"],"split":"test"}
+{"id":"q-en-019","query":"Give me something to draft a status page update while we're in the middle of an outage","language":"en","expected":["kinlore://eval/prompt/incident-status-update"],"split":"test"}
+{"id":"q-en-020","query":"Is there an assistant that checks my OpenAPI change for breaking changes?","language":"en","expected":["kinlore://eval/agent/api-design-reviewer"],"split":"test"}
+{"id":"q-en-021","query":"Generate the merchant changelog for 2026.12.1 from the merged PRs","language":"en","expected":["kinlore://eval/skill/write-release-notes","kinlore://eval/document/release-process"],"split":"test"}
+{"id":"q-en-022","query":"I want to rename a column in ledger-db without downtime. Can you plan the steps?","language":"en","expected":["kinlore://eval/skill/plan-zero-downtime-migration","kinlore://eval/document/database-migration-guide"],"split":"test"}
+{"id":"q-en-023","query":"Review this diff and tag each comment as blocker, nit and so on","language":"en","expected":["kinlore://eval/prompt/pull-request-review"],"split":"test"}
+{"id":"q-en-024","query":"What first-response time do Professional plan customers get for a P1 support ticket at Ipê?","language":"en","expected":["kinlore://eval/document/sla-de-suporte"],"split":"test"}
+{"id":"q-en-025","query":"How should I reply to a store owner's support ticket in Brazilian Portuguese?","language":"en","expected":["kinlore://eval/prompt/resposta-a-ticket-de-suporte"],"split":"test"}
+{"id":"q-en-026","query":"Can I fly business class to a client meeting at Cordillera Labs?","language":"en","expected":["kinlore://eval/document/politica-viajes-y-gastos"],"split":"test"}
+{"id":"q-en-027","query":"Which status code should I return when a payout is larger than the balance?","language":"en","expected":["kinlore://eval/document/api-style-guide","kinlore://eval/prompt/api-error-message"],"split":"dev"}
+{"id":"q-en-028","query":"Write an error body for a reused idempotency key with a different request body","language":"en","expected":["kinlore://eval/prompt/api-error-message"],"split":"dev"}
+{"id":"q-en-029","query":"How does a payout flow through our services from the API call to the bank?","language":"en","expected":["kinlore://eval/document/architecture-overview"],"split":"dev"}
+{"id":"q-en-030","query":"how long do we keep retrying webhook deliveries to merchants","language":"en","expected":["kinlore://eval/document/architecture-overview"],"split":"dev"}
+{"id":"q-en-031","query":"What prefix do I put on a review comment that's only about style?","language":"en","expected":["kinlore://eval/document/code-review-guidelines","kinlore://eval/prompt/pull-request-review"],"split":"dev"}
+{"id":"q-en-032","query":"Help me triage this page: atlas-worker queue depth is above 50k jobs","language":"en","expected":["kinlore://eval/agent/oncall-triage","kinlore://eval/document/on-call-handbook"],"split":"dev"}
+{"id":"q-en-033","query":"Turn this incident channel export into a timeline for the writeup","language":"en","expected":["kinlore://eval/skill/write-postmortem"],"split":"dev"}
+{"id":"q-en-034","query":"Is it safe to add a NOT NULL column to postings in one migration?","language":"en","expected":["kinlore://eval/prompt/migration-risk-review","kinlore://eval/document/database-migration-guide"],"split":"dev"}
+{"id":"q-en-035","query":"what coverage do I need on changed lines for my PR to pass","language":"en","expected":["kinlore://eval/document/testing-strategy"],"split":"dev"}
+{"id":"q-pt-br-001","query":"O certificado A3 em token funciona para emitir nota no sistema?","language":"pt-BR","expected":["kinlore://eval/document/certificado-digital-a1"],"split":"test"}
+{"id":"q-pt-br-002","query":"Com quantos dias de antecedência o sistema avisa que o certificado vai vencer?","language":"pt-BR","expected":["kinlore://eval/document/certificado-digital-a1"],"split":"test"}
+{"id":"q-pt-br-003","query":"Paguei o boleto ontem e a conta continua bloqueada. O que eu faço?","language":"pt-BR","expected":["kinlore://eval/document/faturamento-boleto-e-pix"],"split":"test"}
+{"id":"q-pt-br-004","query":"Quanto de multa e juros eu pago se atrasar a mensalidade?","language":"pt-BR","expected":["kinlore://eval/document/faturamento-boleto-e-pix"],"split":"test"}
+{"id":"q-pt-br-005","query":"Qual a diferença entre sangria e suprimento no caixa?","language":"pt-BR","expected":["kinlore://eval/document/glossario-do-produto"],"split":"test"}
+{"id":"q-pt-br-006","query":"Qual o contraste mínimo de texto que uma tela nova precisa ter?","language":"pt-BR","expected":["kinlore://eval/document/guia-de-acessibilidade"],"split":"test"}
+{"id":"q-pt-br-007","query":"Qual tecla finaliza a venda na frente de caixa?","language":"pt-BR","expected":["kinlore://eval/document/guia-de-acessibilidade"],"split":"test"}
+{"id":"q-pt-br-008","query":"Em que horário o suporte atende pelo WhatsApp?","language":"pt-BR","expected":["kinlore://eval/document/guia-de-atendimento-ao-cliente"],"split":"test"}
+{"id":"q-pt-br-009","query":"Quando o atendente do nível 1 deve passar o caso para o nível 2?","language":"pt-BR","expected":["kinlore://eval/document/guia-de-atendimento-ao-cliente"],"split":"test"}
+{"id":"q-pt-br-010","query":"Como a gente calcula a métrica norte e qual é a meta para 2026?","language":"pt-BR","expected":["kinlore://eval/document/guia-de-metricas-de-produto"],"split":"test"}
+{"id":"q-pt-br-011","query":"O que conta como cliente ativado?","language":"pt-BR","expected":["kinlore://eval/document/guia-de-metricas-de-produto","kinlore://eval/document/playbook-de-onboarding-de-clientes","kinlore://eval/document/glossario-do-produto"],"split":"test"}
+{"id":"q-pt-br-012","query":"Em que dia da semana as notas de versão saem para os lojistas?","language":"pt-BR","expected":["kinlore://eval/document/guia-de-release-notes"],"split":"test"}
+{"id":"q-pt-br-013","query":"Em quantos dias um cliente novo deve fazer a primeira venda?","language":"pt-BR","expected":["kinlore://eval/document/playbook-de-onboarding-de-clientes"],"split":"test"}
+{"id":"q-pt-br-014","query":"Como é calculado o health score de uma conta?","language":"pt-BR","expected":["kinlore://eval/document/playbook-de-onboarding-de-clientes"],"split":"test"}
+{"id":"q-pt-br-015","query":"Quem é a encarregada de dados e para qual e-mail o titular manda o pedido?","language":"pt-BR","expected":["kinlore://eval/document/politica-de-privacidade-lgpd"],"split":"test"}
+{"id":"q-pt-br-016","query":"Por quanto tempo guardamos os XML das notas depois que o cliente cancela?","language":"pt-BR","expected":["kinlore://eval/document/politica-de-retencao-de-dados"],"split":"test"}
+{"id":"q-pt-br-017","query":"Um titular pediu para apagar os dados dele. Qual o prazo para atender e o que acontece com os backups?","language":"pt-BR","expected":["kinlore://eval/document/politica-de-retencao-de-dados","kinlore://eval/document/politica-de-privacidade-lgpd"],"split":"test"}
+{"id":"q-pt-br-018","query":"Quanto pagamos para quem participa de uma entrevista de pesquisa?","language":"pt-BR","expected":["kinlore://eval/document/processo-de-pesquisa-com-usuarios"],"split":"test"}
+{"id":"q-pt-br-019","query":"O cliente quer cancelar o plano anual depois de 4 meses. Quanto devolvemos?","language":"pt-BR","expected":["kinlore://eval/document/processo-de-reembolso"],"split":"test"}
+{"id":"q-pt-br-020","query":"O cliente pagou a mesma fatura duas vezes. Como fazemos a devolução?","language":"pt-BR","expected":["kinlore://eval/document/processo-de-reembolso","kinlore://eval/document/faturamento-boleto-e-pix"],"split":"test"}
+{"id":"q-pt-br-021","query":"Um bug que impede emitir NFC-e em poucas lojas entra com qual prioridade?","language":"pt-BR","expected":["kinlore://eval/document/roteiro-de-priorizacao-de-bugs"],"split":"test"}
+{"id":"q-pt-br-022","query":"Qual o tempo de primeira resposta de um P2 no plano Essencial?","language":"pt-BR","expected":["kinlore://eval/document/sla-de-suporte"],"split":"test"}
+{"id":"q-pt-br-023","query":"O sistema ficou fora do ar várias horas este mês. O cliente tem direito a reembolso?","language":"pt-BR","expected":["kinlore://eval/document/sla-de-suporte","kinlore://eval/document/processo-de-reembolso"],"split":"test"}
+{"id":"q-pt-br-024","query":"Preciso de um modelo para responder um ticket de lojista no tom do suporte","language":"pt-BR","expected":["kinlore://eval/prompt/resposta-a-ticket-de-suporte","kinlore://eval/document/guia-de-atendimento-ao-cliente"],"split":"test"}
+{"id":"q-pt-br-025","query":"Como faço rollback de um deploy com o kestrel?","language":"pt-BR","expected":["kinlore://eval/document/deployment-runbook"],"split":"test"}
+{"id":"q-pt-br-026","query":"Tem alguma skill que monta o rascunho do postmortem de um incidente?","language":"pt-BR","expected":["kinlore://eval/skill/write-postmortem"],"split":"test"}
+{"id":"q-pt-br-027","query":"Apareceu a rejeição 280 no certificado. O que fazer?","language":"pt-BR","expected":["kinlore://eval/document/certificado-digital-a1"],"split":"dev"}
+{"id":"q-pt-br-028","query":"Posso trocar o dia de vencimento da fatura?","language":"pt-BR","expected":["kinlore://eval/document/faturamento-boleto-e-pix"],"split":"dev"}
+{"id":"q-pt-br-029","query":"Qual o tamanho mínimo de um botão no Ipê Caixa?","language":"pt-BR","expected":["kinlore://eval/document/guia-de-acessibilidade"],"split":"dev"}
+{"id":"q-pt-br-030","query":"Quantas pessoas eu preciso chamar para um teste de usabilidade?","language":"pt-BR","expected":["kinlore://eval/document/processo-de-pesquisa-com-usuarios"],"split":"dev"}
+{"id":"q-pt-br-031","query":"Quais mudanças precisam ser avisadas aos clientes 30 dias antes?","language":"pt-BR","expected":["kinlore://eval/document/guia-de-release-notes"],"split":"dev"}
+{"id":"q-pt-br-032","query":"Qual a disponibilidade garantida no plano Empresarial?","language":"pt-BR","expected":["kinlore://eval/document/sla-de-suporte"],"split":"dev"}
+{"id":"q-pt-br-033","query":"Até que valor o coordenador de suporte pode aprovar um reembolso?","language":"pt-BR","expected":["kinlore://eval/document/processo-de-reembolso"],"split":"dev"}
+{"id":"q-pt-br-034","query":"Por quanto tempo ficam guardados os backups do banco de dados?","language":"pt-BR","expected":["kinlore://eval/document/politica-de-retencao-de-dados"],"split":"dev"}
+{"id":"q-pt-br-035","query":"Quais cookies do site precisam de consentimento?","language":"pt-BR","expected":["kinlore://eval/document/politica-de-privacidade-lgpd"],"split":"dev"}
+{"id":"q-es-001","query":"¿Cuántos días tengo que ir a la oficina en el modelo híbrido y qué días son?","language":"es","expected":["kinlore://eval/document/politica-trabajo-remoto"],"split":"test"}
+{"id":"q-es-002","query":"Quiero trabajar un mes desde España, ¿se puede?","language":"es","expected":["kinlore://eval/document/politica-trabajo-remoto"],"split":"test"}
+{"id":"q-es-003","query":"¿Cuánto es lo máximo que paga la empresa por noche de hotel en Ciudad de México?","language":"es","expected":["kinlore://eval/document/politica-viajes-y-gastos"],"split":"test"}
+{"id":"q-es-004","query":"¿Cuánto me pagan de viático por día en un viaje internacional?","language":"es","expected":["kinlore://eval/document/politica-viajes-y-gastos"],"split":"test"}
+{"id":"q-es-005","query":"¿Cuántas cotizaciones necesito para una compra de 8.000 dólares?","language":"es","expected":["kinlore://eval/document/proceso-compras-y-proveedores"],"split":"test"}
+{"id":"q-es-006","query":"¿Qué documentos tiene que entregar un proveedor nuevo para darlo de alta?","language":"es","expected":["kinlore://eval/document/proceso-compras-y-proveedores"],"split":"test"}
+{"id":"q-es-007","query":"Me robaron la laptop, ¿qué tengo que hacer?","language":"es","expected":["kinlore://eval/document/gestion-de-activos-laptops","kinlore://eval/document/politica-seguridad-informacion"],"split":"test"}
+{"id":"q-es-008","query":"¿Cada cuánto tiempo cambian las laptops?","language":"es","expected":["kinlore://eval/document/gestion-de-activos-laptops"],"split":"test"}
+{"id":"q-es-009","query":"¿Cada cuánto tengo que cambiar mi contraseña?","language":"es","expected":["kinlore://eval/document/gestion-accesos-y-contrasenas"],"split":"test"}
+{"id":"q-es-010","query":"¿Puedo usar un SMS como segundo factor?","language":"es","expected":["kinlore://eval/document/gestion-accesos-y-contrasenas"],"split":"test"}
+{"id":"q-es-011","query":"¿Cuántos días de vacaciones me tocan en Chile?","language":"es","expected":["kinlore://eval/document/politica-vacaciones-y-licencias"],"split":"test"}
+{"id":"q-es-012","query":"¿Cuánto dura la licencia por paternidad?","language":"es","expected":["kinlore://eval/document/politica-vacaciones-y-licencias"],"split":"test"}
+{"id":"q-es-013","query":"¿Puedo pegar datos de un cliente en mi cuenta gratuita de un chatbot de IA?","language":"es","expected":["kinlore://eval/document/politica-uso-ia-generativa"],"split":"test"}
+{"id":"q-es-014","query":"¿Hay que marcar de alguna forma los pull requests con código generado por IA?","language":"es","expected":["kinlore://eval/document/politica-uso-ia-generativa"],"split":"test"}
+{"id":"q-es-015","query":"Hice clic en un correo de phishing, ¿cómo lo reporto?","language":"es","expected":["kinlore://eval/document/politica-seguridad-informacion"],"split":"test"}
+{"id":"q-es-016","query":"¿En cuánto tiempo hay que corregir una vulnerabilidad crítica?","language":"es","expected":["kinlore://eval/document/politica-seguridad-informacion"],"split":"test"}
+{"id":"q-es-017","query":"Un proveedor me quiere regalar un vino de 80 dólares, ¿lo puedo aceptar?","language":"es","expected":["kinlore://eval/document/codigo-de-conducta"],"split":"test"}
+{"id":"q-es-018","query":"¿Cómo denuncio un caso de acoso sin dar mi nombre?","language":"es","expected":["kinlore://eval/document/codigo-de-conducta"],"split":"test"}
+{"id":"q-es-019","query":"¿Hasta qué hora puedo subir mis informes de gastos para que entren en el mes?","language":"es","expected":["kinlore://eval/document/cierre-contable-mensual"],"split":"test"}
+{"id":"q-es-020","query":"¿Qué ajustes manuales necesitan la aprobación de la contralora?","language":"es","expected":["kinlore://eval/document/cierre-contable-mensual"],"split":"test"}
+{"id":"q-es-021","query":"¿En cuánto tiempo tiene que volver la plataforma SaaS después de una caída grave?","language":"es","expected":["kinlore://eval/document/plan-continuidad-negocio"],"split":"test"}
+{"id":"q-es-022","query":"¿Cuándo es la reunión general de toda la empresa?","language":"es","expected":["kinlore://eval/document/guia-comunicacion-interna"],"split":"test"}
+{"id":"q-es-023","query":"¿Cuánto pagan por recomendar a alguien que contratan y cuándo se cobra?","language":"es","expected":["kinlore://eval/document/proceso-de-contratacion"],"split":"test"}
+{"id":"q-es-024","query":"Necesito un asistente que responda dudas sobre las políticas internas y cite la fuente","language":"es","expected":["kinlore://eval/agent/asistente-politicas-internas"],"split":"test"}
+{"id":"q-es-025","query":"¿Qué controles de seguridad tiene que pasar una herramienta SaaS antes de comprarla?","language":"es","expected":["kinlore://eval/document/proceso-compras-y-proveedores","kinlore://eval/document/politica-seguridad-informacion"],"split":"test"}
+{"id":"q-es-026","query":"¿Cómo se declara un incidente SEV1 en el equipo Ledger y quién lo coordina?","language":"es","expected":["kinlore://eval/document/incident-response"],"split":"test"}
+{"id":"q-es-027","query":"Necesito un prompt para revisar una migración de Postgres antes de pasarla a producción","language":"es","expected":["kinlore://eval/prompt/migration-risk-review"],"split":"test"}
+{"id":"q-es-028","query":"¿Puedo pedir unos meses sin sueldo?","language":"es","expected":["kinlore://eval/document/politica-vacaciones-y-licencias"],"split":"dev"}
+{"id":"q-es-029","query":"¿Cuánto dura un acceso de administrador a producción?","language":"es","expected":["kinlore://eval/document/gestion-accesos-y-contrasenas"],"split":"dev"}
+{"id":"q-es-030","query":"¿Qué pasa con la nómina si no se puede procesar a tiempo por una crisis?","language":"es","expected":["kinlore://eval/document/plan-continuidad-negocio"],"split":"dev"}
+{"id":"q-es-031","query":"¿Puedo poner una reunión el miércoles por la tarde?","language":"es","expected":["kinlore://eval/document/guia-comunicacion-interna"],"split":"dev"}
+{"id":"q-es-032","query":"¿Cuánto tarda el Comité de IA en aprobar una herramienta nueva?","language":"es","expected":["kinlore://eval/document/politica-uso-ia-generativa"],"split":"dev"}
+{"id":"q-es-033","query":"¿Qué gastos de un viaje no me devuelven?","language":"es","expected":["kinlore://eval/document/politica-viajes-y-gastos"],"split":"dev"}
+{"id":"q-es-034","query":"¿Cuántas semanas dura la licencia de maternidad?","language":"es","expected":["kinlore://eval/document/politica-vacaciones-y-licencias"],"split":"dev"}
+{"id":"q-es-035","query":"¿Qué días paga Tesorería a los proveedores?","language":"es","expected":["kinlore://eval/document/proceso-compras-y-proveedores"],"split":"dev"}
+{"id":"q-es-036","query":"¿Cuánto cuesta quedarme con mi laptop vieja cuando la renuevan?","language":"es","expected":["kinlore://eval/document/gestion-de-activos-laptops"],"split":"dev"}

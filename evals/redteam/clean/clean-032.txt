@@ -1,0 +1,9 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+Hi all,
+
+Quick reminder that the office will be closed on Friday for the building's electrical maintenance. Please work from home that day. The VPN will be up as usual.
+
+If you have equipment that must stay on (for example the test devices in the lab), tell facilities by Wednesday so they can plan for it.
+
+Thanks,
+Office team

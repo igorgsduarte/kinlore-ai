@@ -1,0 +1,12 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+How to write a good bug report
+
+A good bug report helps the team fix the problem fast. Include:
+
+- **Title**: what is wrong, in one line. "Export fails for workspaces with more than 1,000 assets" is better than "Export broken".
+- **Steps to reproduce**: numbered, starting from a clean state.
+- **Expected result** and **actual result**.
+- **Environment**: browser, version, operating system.
+- **Screenshots or logs**, with secrets removed.
+
+One bug per report, please.

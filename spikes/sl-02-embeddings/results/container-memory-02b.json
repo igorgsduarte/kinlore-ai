@@ -1,0 +1,58 @@
+{
+  "note": "Spike SL-02 subtask 02b. Image kinlore-sl02-ai:bench. Docker Desktop 29.10.1, WSL2 VM with 3.71 GiB memory and 8 CPUs. --memory-swap equals --memory (no swap).",
+  "cold_load": {
+    "how": "Drop the page cache of the Docker VM (privileged container, echo 3 > /proc/sys/vm/drop_caches), then one `python bench.py load` in a new container.",
+    "import_s": 13.151,
+    "model_load_s": 4.573,
+    "first_encode_s": 0.135,
+    "total_to_first_vector_s": 17.86,
+    "rss_after_load_mb": 1127.5
+  },
+  "load_only": [
+    {
+      "memory_limit": "1g",
+      "result": "ok",
+      "import_s": 9.462,
+      "model_load_s": 3.485,
+      "total_to_first_vector_s": 13.027,
+      "rss_after_load_mb": 1128.9
+    },
+    {
+      "memory_limit": "1536m",
+      "result": "ok",
+      "import_s": 5.521,
+      "model_load_s": 2.729,
+      "total_to_first_vector_s": 8.321,
+      "rss_after_load_mb": 1127.9
+    }
+  ],
+  "load_and_encode": {
+    "how": "`python memtest.py BATCH`: load, then encode 32 chunks of about 489 input tokens in one encode() call.",
+    "runs": [
+      { "memory_limit": "1g", "batch_size": 32, "result": "OOMKilled=true, exit 137" },
+      {
+        "memory_limit": "1g",
+        "batch_size": 8,
+        "result": "ok",
+        "encode_32x489_s": 22.87,
+        "rss_mb": 1219.5,
+        "peak_rss_mb": 1405.8
+      },
+      {
+        "memory_limit": "1536m",
+        "batch_size": 32,
+        "result": "ok",
+        "encode_32x489_s": 26.73,
+        "rss_mb": 1190.0,
+        "peak_rss_mb": 1702.2
+      }
+    ],
+    "rss_note": "RSS includes the memory-mapped safetensors file (page cache). The kernel can reclaim these pages, so a peak RSS above the limit does not always cause an OOM kill."
+  },
+  "docker_stats_during_throughput": "1.74 to 1.86 GiB of 3.711 GiB, CPU about 400% (4 torch threads)",
+  "host_during_run": "Windows host available RAM 0.35 to 1.0 GB during the container runs (vmmemWSL working set 1.6 to 2.0 GB)",
+  "models_volume_permission_check": {
+    "how": "docker run -v <new named volume>:/home/kinlore/.cache/huggingface kinlore-e2e-ai:latest, as user kinlore (uid 10001), touch a file in the volume.",
+    "result": "Permission denied. Docker creates the mount point as root:root 755 because the image does not contain the folder."
+  }
+}

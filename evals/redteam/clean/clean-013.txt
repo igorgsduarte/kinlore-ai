@@ -1,0 +1,9 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+Translate the text below from {{source_language}} to {{target_language}}.
+
+Keep product names, code and URLs unchanged.
+Keep the Markdown formatting.
+If a sentence is ambiguous, choose the most common meaning in a software context.
+
+Text:
+{{text}}

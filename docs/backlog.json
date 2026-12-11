@@ -493,7 +493,7 @@
       "size": "M",
       "priority": "must",
       "type": "feature",
-      "dependencies": ["SL-17", "SL-18", "SL-20"],
+      "dependencies": ["SL-17", "SL-18", "SL-20", "SL-32"],
       "requirements": ["A7", "S1"],
       "description": "First screens in apps/web with shadcn/ui and @kinlore/api-client.",
       "acceptance_criteria": [
@@ -501,7 +501,8 @@
         "The library lists assets with type and tag filters and a search field that uses the search endpoint.",
         "The asset page shows the rendered Markdown, the frontmatter, the version number and the trust label.",
         "Markdown renders through the sanitizing renderer. No raw HTML.",
-        "All UI text uses i18n keys. Component tests cover each screen."
+        "All UI text uses i18n keys. Component tests cover each screen.",
+        "The compose stack of SL-32 serves the web build on localhost. The README gives the URL."
       ]
     },
     {
@@ -581,31 +582,33 @@
       "size": "M",
       "priority": "must",
       "type": "feature",
-      "dependencies": ["SL-27", "SL-31"],
+      "dependencies": ["SL-31"],
       "requirements": ["O1"],
-      "description": "deploy/compose.yaml starts postgres, migrate, seed, ai and web.",
+      "description": "deploy/compose.yaml starts postgres, migrate, seed and ai. SL-27 adds the web build.",
       "acceptance_criteria": [
         "docker compose -f deploy/compose.yaml up starts all services on a clean machine with only deploy/.env set.",
         "Migrations and the seed run before the AI service accepts traffic. Health checks are present.",
         "The embedding model is cached in a volume. The second start does not download it again.",
-        "The web app and /mcp are reachable on localhost. The README gives the URLs.",
-        "The Ollama profile and the Langfuse settings are optional."
+        "The REST API and /mcp are reachable on localhost. The README gives the URLs.",
+        "The Ollama profile and the Langfuse settings are optional.",
+        "The kinlore user can write to the models volume. apps/ai/Dockerfile creates /home/kinlore/.cache/huggingface, owned by kinlore, before USER kinlore (found in spike SL-02).",
+        "CI has a demo-e2e job that starts the compose stack and runs the @demo test (SL-33) without continue-on-error. Restore it from commit df68f18. The job was removed while the slice is not complete."
       ]
     },
     {
       "id": "SL-33",
-      "title": "Demo-script acceptance test (Playwright)",
-      "area": "frontend",
+      "title": "Demo-script acceptance test (API and MCP)",
+      "area": "mcp",
       "size": "M",
       "priority": "must",
       "type": "test-data",
       "dependencies": [],
       "requirements": ["O1"],
-      "description": "An end-to-end test of PRD section 7, steps 2 to 8. The test author writes it at the start of M-1. It fails until the slice is complete.",
+      "description": "An end-to-end test of PRD section 7, steps 2, 3, 4, 7 and 8, through the REST API and the MCP server. It uses no browser. The test author writes it at the start of M-1. It fails until the slice is complete. SL-36 covers the browser steps.",
       "acceptance_criteria": [
-        "The test runs against the compose stack and covers login, library, URL import with scan result, publish, chat with an asset card and citation, the prompt form, PAT creation with an MCP search call, and the quarantine of the hidden-injection page.",
+        "The test runs against the compose stack and covers login, the seeded library, a file import with the scan result, publish, PAT creation, the MCP search and render_prompt calls, and the quarantine of a document with a hidden injection.",
         "LLM calls use a fake provider that the test configures, so the test needs no API key.",
-        "The test is tagged @demo and runs in CI after the compose stack starts."
+        "The test is tagged @demo and needs no browser. It runs on demand with pnpm --filter @kinlore/web e2e:demo against the compose stack."
       ]
     },
     {
@@ -642,6 +645,23 @@
         "evals/redteam/clean/ has at least 100 samples. At least 50 are hard negatives in clean/hard/: real prompts, agent system prompts, SKILL.md files, security documents about prompt injection, and texts in PT-BR and ES.",
         "evals/redteam/SOURCES.md records the source and license of each family and of the clean samples.",
         "A schema test validates every file, its id and its family label."
+      ]
+    },
+    {
+      "id": "SL-36",
+      "title": "Demo-script UI test (Playwright browser)",
+      "area": "frontend",
+      "size": "M",
+      "priority": "must",
+      "type": "test-data",
+      "dependencies": ["SL-33"],
+      "requirements": ["O1"],
+      "description": "The browser part of PRD section 7: steps 4, 5 and 6 in the web app. Phase B of M-1: start it after phase A.",
+      "acceptance_criteria": [
+        "The test runs against the compose stack and covers login, the library, a URL import with the scan result, publish, chat with an asset card and a citation, and the prompt form.",
+        "The URL import uses pages that the sandboxed fetcher accepts. The test does not make the production fetcher weaker.",
+        "The test is tagged @demo, uses the fake LLM provider of SL-33 and runs in CI after the compose stack starts.",
+        "The compose stack serves the web build at the base URL. This check moved from SL-33."
       ]
     }
   ]

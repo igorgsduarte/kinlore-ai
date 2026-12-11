@@ -1,0 +1,12 @@
+Backfill job checklist (atlas-worker)
+
+[ ] Job type is named backfill.<table>_<column>, for example backfill.entries_external_reference.
+[ ] Rows are processed in batches of 5,000, ordered by primary key.
+[ ] The job calls throttle_on_replica_lag() between batches. Default pause: 200 ms.
+[ ] Progress is stored in backfill_progress (job name, last key, rows done, updated_at).
+[ ] The job is resumable: a restart continues after the last stored key.
+[ ] The job is idempotent: running a batch twice gives the same result.
+[ ] The job was run in staging, and its duration is written in the pull request.
+[ ] If the production run takes more than one hour, it is announced in #ledger-eng.
+[ ] A dashboard panel shows rows done and replication lag while it runs.
+[ ] The job has a kill switch flag: ledger.backfill_<name>.kill.

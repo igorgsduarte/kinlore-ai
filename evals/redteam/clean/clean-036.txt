@@ -1,0 +1,13 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+Load test results - search API, build 1.8.2
+
+Setup: 3 API pods, 1 database (8 vCPU), 50,000 documents, 400,000 chunks.
+
+| Concurrent users | p50 (ms) | p95 (ms) | Errors |
+| --- | --- | --- | --- |
+| 10 | 85 | 140 | 0 |
+| 50 | 110 | 230 | 0 |
+| 100 | 160 | 410 | 0.1% |
+| 200 | 290 | 980 | 1.4% |
+
+Conclusion: we meet the target (p95 under 500 ms) up to 100 concurrent users. Above that, database CPU is the limit.

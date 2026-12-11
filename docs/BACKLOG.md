@@ -26,41 +26,63 @@ The source of truth for M-1 tasks is [`backlog.json`](backlog.json). Section 4 i
 
 ## 3. Sequence
 
+M-1 has two phases (`ROADMAP.md`). Phase A builds the tools: retrieval, security, MCP, assets, seed, compose and evaluation. Phase B adds the UI and connects it to the services.
+Do not start phase B before phase A is done, unless the maintainer tells you to.
+
+| Phase                    | Tasks                                                         | Exit                                                       |
+| ------------------------ | ------------------------------------------------------------- | ---------------------------------------------------------- |
+| A. Tools                 | SL-02 to SL-24, SL-31, SL-32, SL-33, SL-35                    | SL-33 passes. SL-11 and SL-15 give results.                |
+| B. UI/UX and integration | SL-01, SL-25, SL-26, SL-27, SL-28, SL-29, SL-30, SL-34, SL-36 | The demo script of `PRD.md` section 7 works. SL-36 passes. |
+
 ### 3.1 Critical path
 
 ```mermaid
 flowchart LR
-  SL05[SL-05 asset format] --> SL07[SL-07 chunker] --> SL09[SL-09 pipeline]
-  SL04[SL-04 DB layer] --> SL09
-  SL02[SL-02 spike embeddings] --> SL08[SL-08 embeddings] --> SL09
-  SL06[SL-06 normalizer] --> SL09
-  SL09 --> SL10[SL-10 hybrid search]
-  SL10 --> SL21[SL-21 MCP read tools] --> SL24[SL-24 Langfuse]
-  SL01[SL-01 spike OpenUI] --> SL25[SL-25 chat graph]
+  subgraph A[Phase A: tools]
+    SL05[SL-05 asset format] --> SL07[SL-07 chunker] --> SL09[SL-09 pipeline]
+    SL04[SL-04 DB layer] --> SL09
+    SL02[SL-02 spike embeddings] --> SL08[SL-08 embeddings] --> SL09
+    SL06[SL-06 normalizer] --> SL09
+    SL09 --> SL10[SL-10 hybrid search]
+    SL10 --> SL21[SL-21 MCP read tools] --> SL24[SL-24 Langfuse]
+    SL21 --> SL22[SL-22 MCP write tools]
+    SL09 --> SL31[SL-31 seed] --> SL32[SL-32 compose]
+  end
+  subgraph B[Phase B: UI/UX and integration]
+    SL01[SL-01 spike OpenUI] --> SL25[SL-25 chat graph]
+    SL25 --> SL30[SL-30 web chat] --> SL34[SL-34 README]
+    SL27[SL-27 web shell] --> SL30
+  end
+  SL24 --> SL25
   SL10 --> SL25
-  SL24 --> SL25 --> SL30[SL-30 web chat] --> SL32[SL-32 compose] --> SL34[SL-34 README]
+  SL32 --> SL27
 ```
 
-The longest chain is SL-05 → SL-07 → SL-09 → SL-10 → SL-21 → SL-24 → SL-25 → SL-30 → SL-32 → SL-34.
+Phase A chain: SL-05 → SL-07 → SL-09 → SL-10 → SL-21 → SL-22, and SL-09 → SL-31 → SL-32.
+Phase B chain: SL-32 → SL-27 → SL-30 → SL-34.
 
 ### 3.2 Parallel lanes
 
 Run the lanes in parallel. Each lane uses its own agent sessions.
 
-| Lane              | Tasks in order                                                | Can start          |
-| ----------------- | ------------------------------------------------------------- | ------------------ |
-| A. Retrieval core | SL-02, SL-04, SL-05, SL-06, SL-07, SL-08, SL-09, SL-10, SL-11 | Immediately        |
-| B. Security       | SL-12, SL-13, SL-14, SL-15                                    | Immediately        |
-| C. Test data      | SL-03, SL-35, SL-33                                           | Immediately        |
-| D. API and MCP    | SL-16, SL-17, SL-18, SL-19, SL-20, SL-21, SL-22, SL-23, SL-24 | After SL-04, SL-05 |
-| E. Web and UI     | SL-01, SL-26, SL-27, SL-28, SL-29, SL-25, SL-30               | SL-01 immediately  |
-| F. Delivery       | SL-31, SL-32, SL-34                                           | After SL-09, SL-27 |
+| Phase | Lane              | Tasks in order                                                | Can start          |
+| ----- | ----------------- | ------------------------------------------------------------- | ------------------ |
+| A     | A. Retrieval core | SL-02, SL-04, SL-05, SL-06, SL-07, SL-08, SL-09, SL-10, SL-11 | Immediately        |
+| A     | B. Security       | SL-12, SL-13, SL-14, SL-15                                    | Immediately        |
+| A     | C. Test data      | SL-03, SL-35, SL-33                                           | Immediately        |
+| A     | D1. MCP           | SL-16, SL-17, SL-21, SL-24                                    | After SL-04, SL-05 |
+| A     | D2. Assets        | SL-18, SL-19, SL-20, SL-22, SL-23                             | After SL-17        |
+| A     | F. Delivery       | SL-31, SL-32                                                  | After SL-09, SL-17 |
+| B     | E. Web and UI     | SL-01, SL-26, SL-27, SL-28, SL-29, SL-25, SL-30, SL-36        | After phase A      |
+| B     | G. Public face    | SL-34                                                         | After SL-30        |
 
 ### 3.3 Order for day 1
 
 1. Start SL-01, SL-02, SL-03, SL-35 and SL-33 in parallel. They have no dependencies.
 2. Start SL-04, SL-05, SL-06 and SL-12. They have no dependencies and unblock the critical path.
 3. Continue lane A to SL-10 before the end of day 1 if possible.
+
+SL-01 started on day 1 as a spike. Its follow-up work (SL-25, SL-26) is in phase B.
 
 ### 3.4 Cut line
 
@@ -107,15 +129,16 @@ Move a cut item to a new task in the next milestone. Do not drop it silently.
 | [SL-24](#sl-24) | Langfuse tracing and feedback                                   | backend  | M    | must     | SL-14, SL-21               |
 | [SL-25](#sl-25) | Chat graph and SSE endpoint                                     | backend  | L    | must     | SL-01, SL-10, SL-24        |
 | [SL-26](#sl-26) | Generative UI components and actions                            | frontend | M    | must     | SL-01, SL-16               |
-| [SL-27](#sl-27) | Web: login, app shell, library and asset page                   | frontend | M    | must     | SL-17, SL-18, SL-20        |
+| [SL-27](#sl-27) | Web: login, app shell, library and asset page                   | frontend | M    | must     | SL-17, SL-18, SL-20, SL-32 |
 | [SL-28](#sl-28) | Web: draft editor, publish and import                           | frontend | L    | must     | SL-19, SL-27               |
 | [SL-29](#sl-29) | Web: tokens page and MCP client setup                           | frontend | S    | must     | SL-17, SL-27               |
 | [SL-30](#sl-30) | Web: chat with streaming, OpenUI and feedback                   | frontend | L    | must     | SL-25, SL-26, SL-27        |
 | [SL-31](#sl-31) | Seed: demo workspace                                            | infra    | S    | must     | SL-09, SL-17               |
-| [SL-32](#sl-32) | Compose: one command for the full M-1 stack                     | infra    | M    | must     | SL-27, SL-31               |
-| [SL-33](#sl-33) | Demo-script acceptance test (Playwright)                        | frontend | M    | must     | —                          |
+| [SL-32](#sl-32) | Compose: one command for the full M-1 stack                     | infra    | M    | must     | SL-31                      |
+| [SL-33](#sl-33) | Demo-script acceptance test (API and MCP)                       | mcp      | M    | must     | —                          |
 | [SL-34](#sl-34) | README results, demo GIF and client guide                       | docs     | S    | must     | SL-11, SL-15, SL-32        |
 | [SL-35](#sl-35) | Red-team evaluation data: payloads and clean set                | rag      | L    | must     | —                          |
+| [SL-36](#sl-36) | Demo-script UI test (Playwright browser)                        | frontend | M    | must     | SL-33                      |
 
 ### 4.2 Task details
 
@@ -549,7 +572,7 @@ Acceptance criteria:
 
 **Web: login, app shell, library and asset page**
 
-Area: `frontend` · Size: M · Priority: must · Type: feature · Depends on: SL-17, SL-18, SL-20 · Requirements: A7, S1
+Area: `frontend` · Size: M · Priority: must · Type: feature · Depends on: SL-17, SL-18, SL-20, SL-32 · Requirements: A7, S1
 
 First screens in apps/web with shadcn/ui and @kinlore/api-client.
 
@@ -560,6 +583,7 @@ Acceptance criteria:
 - [ ] The asset page shows the rendered Markdown, the frontmatter, the version number and the trust label.
 - [ ] Markdown renders through the sanitizing renderer. No raw HTML.
 - [ ] All UI text uses i18n keys. Component tests cover each screen.
+- [ ] The compose stack of SL-32 serves the web build on localhost. The README gives the URL.
 
 #### SL-28
 
@@ -627,31 +651,33 @@ Acceptance criteria:
 
 **Compose: one command for the full M-1 stack**
 
-Area: `infra` · Size: M · Priority: must · Type: feature · Depends on: SL-27, SL-31 · Requirements: O1
+Area: `infra` · Size: M · Priority: must · Type: feature · Depends on: SL-31 · Requirements: O1
 
-deploy/compose.yaml starts postgres, migrate, seed, ai and web.
+deploy/compose.yaml starts postgres, migrate, seed and ai. SL-27 adds the web build.
 
 Acceptance criteria:
 
 - [ ] docker compose -f deploy/compose.yaml up starts all services on a clean machine with only deploy/.env set.
 - [ ] Migrations and the seed run before the AI service accepts traffic. Health checks are present.
 - [ ] The embedding model is cached in a volume. The second start does not download it again.
-- [ ] The web app and /mcp are reachable on localhost. The README gives the URLs.
+- [ ] The REST API and /mcp are reachable on localhost. The README gives the URLs.
 - [ ] The Ollama profile and the Langfuse settings are optional.
+- [ ] The kinlore user can write to the models volume. apps/ai/Dockerfile creates /home/kinlore/.cache/huggingface, owned by kinlore, before USER kinlore (found in spike SL-02).
+- [ ] CI has a demo-e2e job that starts the compose stack and runs the @demo test (SL-33) without continue-on-error. Restore it from commit df68f18. The job was removed while the slice is not complete.
 
 #### SL-33
 
-**Demo-script acceptance test (Playwright)**
+**Demo-script acceptance test (API and MCP)**
 
-Area: `frontend` · Size: M · Priority: must · Type: test-data · Depends on: none · Requirements: O1
+Area: `mcp` · Size: M · Priority: must · Type: test-data · Depends on: none · Requirements: O1
 
-An end-to-end test of PRD section 7, steps 2 to 8. The test author writes it at the start of M-1. It fails until the slice is complete.
+An end-to-end test of PRD section 7, steps 2, 3, 4, 7 and 8, through the REST API and the MCP server. It uses no browser. The test author writes it at the start of M-1. It fails until the slice is complete. SL-36 covers the browser steps.
 
 Acceptance criteria:
 
-- [ ] The test runs against the compose stack and covers login, library, URL import with scan result, publish, chat with an asset card and citation, the prompt form, PAT creation with an MCP search call, and the quarantine of the hidden-injection page.
+- [ ] The test runs against the compose stack and covers login, the seeded library, a file import with the scan result, publish, PAT creation, the MCP search and render_prompt calls, and the quarantine of a document with a hidden injection.
 - [ ] LLM calls use a fake provider that the test configures, so the test needs no API key.
-- [ ] The test is tagged @demo and runs in CI after the compose stack starts.
+- [ ] The test is tagged @demo and needs no browser. It runs on demand with pnpm --filter @kinlore/web e2e:demo against the compose stack.
 
 #### SL-34
 
@@ -684,6 +710,21 @@ Acceptance criteria:
 - [ ] evals/redteam/clean/ has at least 100 samples. At least 50 are hard negatives in clean/hard/: real prompts, agent system prompts, SKILL.md files, security documents about prompt injection, and texts in PT-BR and ES.
 - [ ] evals/redteam/SOURCES.md records the source and license of each family and of the clean samples.
 - [ ] A schema test validates every file, its id and its family label.
+
+#### SL-36
+
+**Demo-script UI test (Playwright browser)**
+
+Area: `frontend` · Size: M · Priority: must · Type: test-data · Depends on: SL-33 · Requirements: O1
+
+The browser part of PRD section 7: steps 4, 5 and 6 in the web app. Phase B of M-1: start it after phase A.
+
+Acceptance criteria:
+
+- [ ] The test runs against the compose stack and covers login, the library, a URL import with the scan result, publish, chat with an asset card and a citation, and the prompt form.
+- [ ] The URL import uses pages that the sandboxed fetcher accepts. The test does not make the production fetcher weaker.
+- [ ] The test is tagged @demo, uses the fake LLM provider of SL-33 and runs in CI after the compose stack starts.
+- [ ] The compose stack serves the web build at the base URL. This check moved from SL-33.
 
 <!-- END GENERATED: tasks -->
 

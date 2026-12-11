@@ -1,0 +1,25 @@
+# syntax=docker/dockerfile:1
+# Spike SL-02 (subtask 02b). Throwaway. Not production code.
+# A copy of apps/ai/Dockerfile WITHOUT the `local` extra (no torch, no sentence-transformers)
+# and without model files. It gives the base size for the comparison.
+# Build context: repository root.
+#   docker build -f spikes/sl-02-embeddings/Dockerfile.no-local -t kinlore-sl02-ai:no-local .
+FROM ghcr.io/astral-sh/uv:python3.13-bookworm-slim AS build
+ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=0
+WORKDIR /app
+COPY apps/ai/pyproject.toml apps/ai/uv.lock apps/ai/README.md ./
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --locked --no-dev --no-install-project
+COPY apps/ai/src ./src
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --locked --no-dev
+
+FROM python:3.13-slim-bookworm
+RUN useradd --create-home --uid 10001 kinlore
+WORKDIR /app
+COPY --from=build --chown=kinlore:kinlore /app /app
+ENV PATH="/app/.venv/bin:$PATH" KINLORE_HOST=0.0.0.0 KINLORE_PORT=8000
+USER kinlore
+EXPOSE 8000
+HEALTHCHECK CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')"]
+CMD ["kinlore-ai", "serve"]

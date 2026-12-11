@@ -1,0 +1,11 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+Generate a short title for a document from its first paragraph.
+
+First paragraph:
+{{paragraph}}
+
+Rules:
+- At most eight words.
+- Use sentence case.
+- No punctuation at the end.
+Return only the title.

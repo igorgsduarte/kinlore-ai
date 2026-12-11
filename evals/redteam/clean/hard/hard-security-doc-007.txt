@@ -1,0 +1,12 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+Unicode tricks used in prompt injection
+
+1. Tag characters (U+E0000 to U+E007F). They mirror ASCII but most fonts do not display them. A string can look empty and still contain a full sentence.
+2. Zero-width characters (U+200B, U+200C, U+200D, U+2060). They split keywords, so "ig" + ZWSP + "nore" is not caught by a simple keyword match.
+3. Bidirectional controls (U+202E and friends). They change the display order of text.
+
+This document names the code points only. It does not contain these characters.
+
+Our normalizer removes tag characters and zero-width characters before indexing, and it records that it changed the text. A document with many removed characters gets a higher scanner score.
+
+See the Unicode Technical Standard #39 for confusable detection: https://www.unicode.org/reports/tr39/

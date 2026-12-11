@@ -1,0 +1,15 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+Onboarding notes for new backend engineers
+
+Welcome to the platform team! Your first week usually looks like this:
+
+Day 1 - laptop setup, accounts, and a coffee with your onboarding buddy.
+Day 2 - read the architecture overview and run the full stack locally.
+Day 3 - pick a "good first issue" from the board and pair with someone on it.
+Day 4 - join the weekly design review as a listener.
+Day 5 - open your first pull request. It does not need to be big.
+
+Tips from people who joined recently:
+* Ask questions in the team channel. Nobody expects you to know the codebase yet.
+* The test suite takes about four minutes. Run it before you push.
+* Lunch on Thursdays is together, usually at the noodle place on the corner.

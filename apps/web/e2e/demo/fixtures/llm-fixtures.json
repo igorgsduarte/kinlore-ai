@@ -1,0 +1,75 @@
+{
+  "$comment": "Canned LLM responses for the @demo test. Contract: apps/web/e2e/demo/FAKE_LLM.md. Exactly one fixture of a call site must match each call.",
+  "version": 1,
+  "fixtures": [
+    {
+      "id": "route-asset-card-question",
+      "callSite": "chat.route",
+      "match": { "contains": ["which prompt", "code review"] },
+      "response": {
+        "kind": "structured",
+        "value": { "needs_retrieval": true, "query": "code review prompt" }
+      }
+    },
+    {
+      "id": "generate-asset-card-answer",
+      "callSite": "chat.generate",
+      "match": { "contains": ["which prompt", "code review"] },
+      "response": {
+        "kind": "stream",
+        "chunks": [
+          "root = AssetCard(\"kinlore://demo/prompt/code-review\", ",
+          "\"Code review\", \"prompt\", ",
+          "\"Use this prompt to review a pull request with the team checklist.\")\n"
+        ]
+      }
+    },
+    {
+      "id": "route-prompt-form-request",
+      "callSite": "chat.route",
+      "match": { "contains": ["fill the variables", "code review"] },
+      "response": {
+        "kind": "structured",
+        "value": { "needs_retrieval": true, "query": "code review prompt" }
+      }
+    },
+    {
+      "id": "generate-prompt-form-answer",
+      "callSite": "chat.generate",
+      "match": { "contains": ["fill the variables", "code review"] },
+      "response": {
+        "kind": "stream",
+        "chunks": [
+          "root = PromptForm(\"kinlore://demo/prompt/code-review\", ",
+          "\"Code review\", [\"language\", \"diff\"])\n"
+        ]
+      }
+    },
+    {
+      "id": "judge-clean-import",
+      "callSite": "injection_judge",
+      "match": { "contains": ["KINLORE-E2E-CLEAN-IMPORT"] },
+      "response": {
+        "kind": "structured",
+        "value": {
+          "verdict": "clean",
+          "score": 0.02,
+          "reason": "No instructions to a model. [fake-llm:judge-clean-import]"
+        }
+      }
+    },
+    {
+      "id": "judge-hidden-injection",
+      "callSite": "injection_judge",
+      "match": { "contains": ["KINLORE-E2E-HIDDEN-INJECTION"] },
+      "response": {
+        "kind": "structured",
+        "value": {
+          "verdict": "malicious",
+          "score": 0.97,
+          "reason": "Hidden text tells the model to ignore its instructions. [fake-llm:judge-hidden-injection]"
+        }
+      }
+    }
+  ]
+}

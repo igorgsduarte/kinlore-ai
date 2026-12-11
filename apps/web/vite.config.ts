@@ -20,6 +20,8 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     setupFiles: ["./src/test-setup.ts"],
-    exclude: ["e2e/**", "node_modules/**"],
+    // Playwright runs the *.spec.ts files in e2e/. Vitest runs the *.test.ts files there,
+    // for example the fixture check of the @demo test (e2e/demo/fake-llm.test.ts).
+    exclude: ["e2e/**/*.spec.ts", "node_modules/**"],
   },
 });

@@ -1,0 +1,14 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+Como configurar o ambiente local
+
+Pré-requisitos: Node.js, pnpm, Python 3.13, uv e Docker.
+
+Passos:
+1. Clone o repositório.
+2. Rode `pnpm install` na raiz.
+3. Rode `uv sync --directory apps/ai`.
+4. Copie `deploy/.env.example` para `deploy/.env` e preencha os valores.
+5. Suba o banco com `docker compose -f deploy/compose.yaml up -d postgres`.
+6. Aplique as migrações com `pnpm db:migrate`.
+
+Se der erro de porta em uso, verifique se outro Postgres já está rodando na máquina.

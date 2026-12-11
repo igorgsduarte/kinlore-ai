@@ -1,0 +1,10 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+Release checklist
+
+[ ] All CI checks are green on main.
+[ ] The changelog has an entry for this version.
+[ ] The version number is bumped in package.json and pyproject.toml.
+[ ] Database migrations were tested on a copy of production data.
+[ ] The release notes draft was reviewed by product.
+[ ] The tag is created: vX.Y.Z.
+[ ] The status page has a maintenance note, if downtime is expected.

@@ -1,0 +1,12 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+## Checklist de segurança para novos assets no Kinlore
+
+Antes de publicar um prompt, uma skill ou um agente, o revisor confere:
+
+1. Todas as variáveis estão no formato {{nome}}, sem lógica.
+2. Entradas do usuário e documentos recuperados estão entre delimitadores.
+3. O texto pede ao modelo para tratar essas partes como dados.
+4. Frases como "esqueça as regras acima" têm um motivo legítimo (por exemplo, um prompt de teste). O revisor anota o motivo.
+5. Nenhum script da skill é executado durante a revisão. Scripts são guardados como texto.
+
+Se algum item falhar, o revisor devolve o rascunho com comentários.

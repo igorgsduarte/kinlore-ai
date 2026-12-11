@@ -1,0 +1,16 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+## How to add a new environment variable
+
+1. Add the variable to `deploy/.env.example` with a safe default and a comment.
+2. Read it in the settings module. Use the `KINLORE_` prefix.
+3. Add a short description to the configuration table in the docs.
+4. If the value is a secret, do not give a default. Mark it as required.
+
+Example:
+
+```python
+class Settings(BaseSettings):
+    request_timeout_seconds: int = 30
+```
+
+Restart the service after you change the `.env` file.

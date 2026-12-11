@@ -1,0 +1,24 @@
+# Throwaway spike project for SL-02. Not production code.
+# See docs/spikes/0002-local-embeddings.md.
+[project]
+name = "sl-02-embeddings-spike"
+version = "0.0.0"
+description = "Spike SL-02: local multilingual-e5-base on CPU (load time and throughput)."
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "sentence-transformers>=5.1",
+  "torch",
+  "psutil>=7.0",
+]
+
+[tool.uv]
+package = false
+
+# CPU-only PyTorch on every platform. The CUDA build is several GB.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
