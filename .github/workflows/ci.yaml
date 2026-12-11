@@ -80,3 +80,84 @@ jobs:
           for c in $(git rev-list ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}); do
             git log -1 --format=%B "$c" | grep -q '^Signed-off-by: ' || { echo "Commit $c has no DCO sign-off."; exit 1; }
           done
+
+  # The @demo acceptance test (SL-33, docs/PRD.md section 7) runs against the compose stack.
+  # It uses the fake LLM provider, so it needs no API key. It needs no browser.
+  # The stack setup is the same as in apps/web/e2e/demo/global-setup.ts. See e2e/demo/stack.ts for the variables.
+  demo-e2e:
+    runs-on: ubuntu-latest
+    # Remove continue-on-error when the M-1 slice is complete.
+    continue-on-error: true
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      # docker compose reads these two variables. The project is not the development project ("kinlore").
+      COMPOSE_PROJECT_NAME: kinlore-e2e
+      COMPOSE_FILE: deploy/compose.yaml:apps/web/e2e/demo/compose.e2e.yaml
+      KINLORE_E2E_STACK_RUNNING: "1"
+      KINLORE_E2E_BASE_URL: http://localhost:8000
+      KINLORE_E2E_FIXTURES_DIR: ${{ github.workspace }}/apps/web/e2e/demo/fixtures
+      KINLORE_E2E_ADMIN_EMAIL: admin@kinlore.local
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # The same values as writeEnvFile() in global-setup.ts, with new random secrets for each run.
+      - name: Write the env file of the test stack
+        run: |
+          env_dir="${RUNNER_TEMP}/kinlore-e2e"
+          env_file="${env_dir}/compose.env"
+          admin_password="$(openssl rand -hex 24)"
+          echo "::add-mask::${admin_password}"
+          mkdir -p "$env_dir"
+          umask 077
+          {
+            echo "KINLORE_ENV=test"
+            echo "KINLORE_DB_OWNER_PASSWORD=$(openssl rand -hex 24)"
+            echo "KINLORE_DB_APP_PASSWORD=$(openssl rand -hex 24)"
+            echo "KINLORE_DB_AI_PASSWORD=$(openssl rand -hex 24)"
+            echo "KINLORE_ADMIN_EMAIL=${KINLORE_E2E_ADMIN_EMAIL}"
+            echo "KINLORE_ADMIN_PASSWORD=${admin_password}"
+            echo "KINLORE_SESSION_SECRET=$(openssl rand -base64 32)"
+            echo "KINLORE_DEFAULT_WORKSPACE=demo"
+          } > "$env_file"
+          {
+            echo "KINLORE_E2E_ENV_FILE=${env_file}"
+            echo "KINLORE_E2E_ADMIN_PASSWORD=${admin_password}"
+          } >> "$GITHUB_ENV"
+      - name: Start the compose stack
+        run: docker compose --env-file "$KINLORE_E2E_ENV_FILE" up --detach --build --wait --wait-timeout 900
+      - name: Wait for the ai service
+        run: |
+          for _ in $(seq 1 60); do
+            if curl --silent --fail "${KINLORE_E2E_BASE_URL}/healthz" > /dev/null; then exit 0; fi
+            sleep 5
+          done
+          echo "The ai service did not become healthy."
+          exit 1
+      - run: pnpm --filter @kinlore/web e2e:demo
+      - name: Save the logs of the ai service
+        if: failure()
+        run: docker compose --env-file "$KINLORE_E2E_ENV_FILE" logs --no-color ai > "${RUNNER_TEMP}/kinlore-e2e-ai.log" 2>&1 || true
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: demo-e2e-report
+          path: |
+            apps/web/playwright-report/
+            apps/web/test-results/
+            ${{ runner.temp }}/kinlore-e2e-ai.log
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Stop the compose stack
+        if: always()
+        run: |
+          if [ -n "${KINLORE_E2E_ENV_FILE:-}" ]; then
+            docker compose --env-file "$KINLORE_E2E_ENV_FILE" down --volumes --remove-orphans || true
+            rm -rf "$(dirname "$KINLORE_E2E_ENV_FILE")"
+          fi
