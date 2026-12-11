@@ -1,6 +1,6 @@
 # Plan: GitHub Codespaces development environment
 
-Status: approved. Writing standard: ASD-STE100, about 80%.
+Status: done. Writing standard: ASD-STE100, about 80%.
 
 ## 1. Goal
 
@@ -32,17 +32,17 @@ One subtask takes 1 hour or less.
 | CS-06 | Write `docs/codespaces.md`: secrets, ports, Claude Code (browser and SSH), Orca, cost and machine size.                                   | Implementer         | CS-01, CS-05 |
 | CS-07 | Update `AGENTS.md` section 4 (commands), `README.md` (quick start) and `docs/plans/README.md`.                                            | Implementer         | CS-06        |
 | CS-08 | Review the diff against the acceptance criteria and the writing rules.                                                                    | Acceptance reviewer | CS-07        |
-| CS-09 | Create a Codespace. Run `pnpm dev`, the compose stack and the checks. Record the result in the log.                                       | Maintainer          | CS-08        |
+| CS-09 | Create a Codespace. Run `pnpm dev`, the compose stack and the checks. Record the result in the log. Status: done.                         | Maintainer          | CS-08        |
 
 ## 4. Waves
 
 | Wave | Subtasks     | Checkpoint                                              | Status  |
 | ---- | ------------ | ------------------------------------------------------- | ------- |
-| 1    | CS-01, CS-02 | Orca path known. Check script fails for the right reason. | Done, waiting for approval |
-| 2    | CS-03, CS-04 | `devcontainer.json` passes the check. Bootstrap test fails for the right reason. | Done, waiting for approval |
-| 3    | CS-05, CS-06 | Bootstrap test passes. Documentation draft complete.     | Done, waiting for approval |
-| 4    | CS-07, CS-08 | Reviewer verdict `ACCEPT`.                               | Done, waiting for approval |
-| 5    | CS-09        | Stack runs in a real Codespace.                          | Planned |
+| 1    | CS-01, CS-02 | Orca path known. Check script fails for the right reason. | Done |
+| 2    | CS-03, CS-04 | `devcontainer.json` passes the check. Bootstrap test fails for the right reason. | Done |
+| 3    | CS-05, CS-06 | Bootstrap test passes. Documentation draft complete.     | Done |
+| 4    | CS-07, CS-08 | Reviewer verdict `ACCEPT`.                               | Done |
+| 5    | CS-09        | Stack runs in a real Codespace.                          | Done |
 
 ## 5. Execution rules
 
@@ -91,3 +91,4 @@ One subtask takes 1 hour or less.
 | 2026-12-11 | Wave 3 done. CS-05: 2c3661c (bootstrap script, 5 of 5 tests). CS-06: b843f98 (docs/codespaces.md). Open: bootstrap exits 0 when an install fails; STE estimate about 85%, to be checked in CS-08. Waiting for approval of wave 4. |
 | 2026-12-11 | Wave 4 done. CS-07: 9f4f6ef (exec bit), 02fd03d (AGENTS.md and README links). CS-08 verdict: ACCEPT. Open: chat model defaults use OpenAI but no OPENAI_API_KEY secret; STE tightening in docs/codespaces.md; README quick start has 6 commands. Waiting for approval of wave 5. |
 | 2026-12-11 | Correction after the wave 4 review. Test: c2d2524. Code: 1eb5ac9 (provider key secrets), 7714199 (docs). Second review: ACCEPT. Waiting for approval of wave 5 (CS-09, needs the branch on GitHub). |
+| 2026-12-11 | Wave 5 done. CS-09: the Codespace built with Node 26, Python 3.13 and uv. `scripts/check-devcontainer.sh` passed 10 of 10. The first compose start failed: the database passwords in `deploy/.env` were empty. Fix: dca1e6e (test), d08f731 (bootstrap generates the passwords). After the fix, the full stack ran. Port 5173 confirmed. Docs: e174d4d. Not verified: the Orca steps and the Claude account login method. Status: done. |
