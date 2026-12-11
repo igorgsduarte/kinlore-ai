@@ -55,6 +55,8 @@ uv run --directory apps/ai kinlore-ai serve   # http://127.0.0.1:8000, MCP at /m
 pnpm dev                                      # http://localhost:5173
 ```
 
+No local tools? Use a Codespace. See the [Codespaces guide](docs/codespaces.md).
+
 ## Documentation
 
 | Document                                       | Content                                                    |
