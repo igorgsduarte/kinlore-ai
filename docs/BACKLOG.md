@@ -723,6 +723,7 @@ Acceptance criteria:
 - [ ] The test runs against the compose stack and covers login, the library, a URL import with the scan result, publish, chat with an asset card and a citation, and the prompt form.
 - [ ] The URL import uses pages that the sandboxed fetcher accepts. The test does not make the production fetcher weaker.
 - [ ] The test is tagged @demo, uses the fake LLM provider of SL-33 and runs in CI after the compose stack starts.
+- [ ] The compose stack serves the web build at the base URL. This check moved from SL-33.
 
 <!-- END GENERATED: tasks -->
 
