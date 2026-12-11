@@ -38,7 +38,7 @@ One subtask takes 1 hour or less.
 
 | Wave | Subtasks     | Checkpoint                                              | Status  |
 | ---- | ------------ | ------------------------------------------------------- | ------- |
-| 1    | CS-01, CS-02 | Orca path known. Check script fails for the right reason. | Planned |
+| 1    | CS-01, CS-02 | Orca path known. Check script fails for the right reason. | Done, waiting for approval |
 | 2    | CS-03, CS-04 | `devcontainer.json` passes the check. Bootstrap test fails for the right reason. | Planned |
 | 3    | CS-05, CS-06 | Bootstrap test passes. Documentation draft complete.     | Planned |
 | 4    | CS-07, CS-08 | Reviewer verdict `ACCEPT`.                               | Planned |
@@ -86,3 +86,4 @@ One subtask takes 1 hour or less.
 | ---------- | ------------------------- |
 | 2026-12-11 | Plan written. Status: proposed. |
 | 2026-12-11 | Maintainer approved the plan. Status: approved. |
+| 2026-12-11 | Wave 1 done. CS-02: test commit 17cc380. CS-01: Orca needs `orca-ide serve` in the Codespace and an SSH port forward (6768). Native SSH setup is unconfirmed. Waiting for approval of wave 2. |
