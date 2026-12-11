@@ -26,7 +26,14 @@
     "KINLORE_CHAT_MODELS": "openai:gpt-5-mini"
   },
   "secrets": {
-    "ANTHROPIC_API_KEY": { "description": "Anthropic API key for the chat and judge models." },
+    "OPENAI_API_KEY": {
+      "description": "OpenAI API key for the default chat and judge models."
+    },
+    "ANTHROPIC_API_KEY": {
+      "description": "Anthropic API key for Claude Code and any Anthropic model."
+    },
+    "GOOGLE_API_KEY": { "description": "Optional Google API key for Google models." },
+    "XAI_API_KEY": { "description": "Optional xAI API key for xAI models." },
     "KINLORE_LANGFUSE_PUBLIC_KEY": { "description": "Optional Langfuse public key for traces." },
     "KINLORE_LANGFUSE_SECRET_KEY": { "description": "Optional Langfuse secret key for traces." }
   },
