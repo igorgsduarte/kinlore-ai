@@ -1,0 +1,20 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+---
+name: dockerfile-review
+description: Reviews a Dockerfile for size, security and cache problems. Use it when the user shares a Dockerfile.
+---
+
+# Dockerfile review
+
+## Checks
+1. The base image has a pinned tag or digest. Never accept `latest`.
+2. The final stage runs as a non-root user.
+3. No secret is copied into the image. Look for `.env`, `id_rsa`, and `ARG` values that contain a password.
+4. `apt-get install` uses `--no-install-recommends` and cleans the cache.
+5. The `COPY` order lets Docker reuse the dependency layer.
+
+## Output
+A list of findings. Each finding has a severity (high, medium, low), the line, and a fix.
+Do not rewrite the whole Dockerfile unless the user asks.
+
+Reference: https://docs.docker.com/build/building/best-practices/

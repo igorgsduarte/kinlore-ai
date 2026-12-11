@@ -1,0 +1,17 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+---
+name: prompt-injection-review
+description: Reviews a new prompt asset for injection risks before publication. Use it when a reviewer checks a draft prompt in Kinlore.
+---
+
+# Prompt injection review
+
+## Steps
+1. Read the draft prompt as text. Never run it against a model with tools.
+2. Find each place where user input or retrieved content enters the prompt, for example `{{document}}` or `{{message}}`.
+3. Check that the prompt tells the model to treat those parts as data.
+4. Look for phrases that a filter could flag, such as "ignore the previous instructions". In a prompt asset they are often legitimate, for example in a translation prompt. Record why each one is legitimate.
+5. Approve the draft only if every input is delimited.
+
+## Output
+A short review: inputs found, delimiters present (yes or no), notes, verdict.
