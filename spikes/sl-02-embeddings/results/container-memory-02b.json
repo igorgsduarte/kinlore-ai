@@ -9,15 +9,43 @@
     "rss_after_load_mb": 1127.5
   },
   "load_only": [
-    {"memory_limit": "1g", "result": "ok", "import_s": 9.462, "model_load_s": 3.485, "total_to_first_vector_s": 13.027, "rss_after_load_mb": 1128.9},
-    {"memory_limit": "1536m", "result": "ok", "import_s": 5.521, "model_load_s": 2.729, "total_to_first_vector_s": 8.321, "rss_after_load_mb": 1127.9}
+    {
+      "memory_limit": "1g",
+      "result": "ok",
+      "import_s": 9.462,
+      "model_load_s": 3.485,
+      "total_to_first_vector_s": 13.027,
+      "rss_after_load_mb": 1128.9
+    },
+    {
+      "memory_limit": "1536m",
+      "result": "ok",
+      "import_s": 5.521,
+      "model_load_s": 2.729,
+      "total_to_first_vector_s": 8.321,
+      "rss_after_load_mb": 1127.9
+    }
   ],
   "load_and_encode": {
     "how": "`python memtest.py BATCH`: load, then encode 32 chunks of about 489 input tokens in one encode() call.",
     "runs": [
-      {"memory_limit": "1g", "batch_size": 32, "result": "OOMKilled=true, exit 137"},
-      {"memory_limit": "1g", "batch_size": 8, "result": "ok", "encode_32x489_s": 22.87, "rss_mb": 1219.5, "peak_rss_mb": 1405.8},
-      {"memory_limit": "1536m", "batch_size": 32, "result": "ok", "encode_32x489_s": 26.73, "rss_mb": 1190.0, "peak_rss_mb": 1702.2}
+      { "memory_limit": "1g", "batch_size": 32, "result": "OOMKilled=true, exit 137" },
+      {
+        "memory_limit": "1g",
+        "batch_size": 8,
+        "result": "ok",
+        "encode_32x489_s": 22.87,
+        "rss_mb": 1219.5,
+        "peak_rss_mb": 1405.8
+      },
+      {
+        "memory_limit": "1536m",
+        "batch_size": 32,
+        "result": "ok",
+        "encode_32x489_s": 26.73,
+        "rss_mb": 1190.0,
+        "peak_rss_mb": 1702.2
+      }
     ],
     "rss_note": "RSS includes the memory-mapped safetensors file (page cache). The kernel can reclaim these pages, so a peak RSS above the limit does not always cause an OOM kill."
   },

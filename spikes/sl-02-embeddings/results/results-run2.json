@@ -88,31 +88,19 @@
         },
         "batch": {
           "1": {
-            "runs_s": [
-              16.581,
-              16.209,
-              17.47
-            ],
+            "runs_s": [16.581, 16.209, 17.47],
             "median_s": 16.581,
             "chunks_per_s": 2.89,
             "ms_per_chunk": 345.4
           },
           "8": {
-            "runs_s": [
-              16.783,
-              17.223,
-              17.173
-            ],
+            "runs_s": [16.783, 17.223, 17.173],
             "median_s": 17.173,
             "chunks_per_s": 2.8,
             "ms_per_chunk": 357.8
           },
           "32": {
-            "runs_s": [
-              18.808,
-              19.926,
-              23.374
-            ],
+            "runs_s": [18.808, 19.926, 23.374],
             "median_s": 19.926,
             "chunks_per_s": 2.41,
             "ms_per_chunk": 415.1
@@ -140,31 +128,19 @@
         },
         "batch": {
           "1": {
-            "runs_s": [
-              36.044,
-              34.269,
-              34.531
-            ],
+            "runs_s": [36.044, 34.269, 34.531],
             "median_s": 34.531,
             "chunks_per_s": 1.39,
             "ms_per_chunk": 719.4
           },
           "8": {
-            "runs_s": [
-              38.388,
-              40.038,
-              34.242
-            ],
+            "runs_s": [38.388, 40.038, 34.242],
             "median_s": 38.388,
             "chunks_per_s": 1.25,
             "ms_per_chunk": 799.8
           },
           "32": {
-            "runs_s": [
-              35.315,
-              33.774,
-              33.703
-            ],
+            "runs_s": [35.315, 33.774, 33.703],
             "median_s": 33.774,
             "chunks_per_s": 1.42,
             "ms_per_chunk": 703.6
@@ -175,29 +151,17 @@
     "query": {
       "en": {
         "tokens": 16,
-        "median_ms_per_repeat": [
-          77.2,
-          78.3,
-          81.2
-        ],
+        "median_ms_per_repeat": [77.2, 78.3, 81.2],
         "median_ms": 78.3
       },
       "pt-br": {
         "tokens": 17,
-        "median_ms_per_repeat": [
-          79.9,
-          80.7,
-          79.2
-        ],
+        "median_ms_per_repeat": [79.9, 80.7, 79.2],
         "median_ms": 79.9
       },
       "es": {
         "tokens": 16,
-        "median_ms_per_repeat": [
-          79.2,
-          79.4,
-          79.5
-        ],
+        "median_ms_per_repeat": [79.2, 79.4, 79.5],
         "median_ms": 79.4
       }
     },
