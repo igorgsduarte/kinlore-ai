@@ -14,11 +14,18 @@ Writing standard: ASD-STE100, about 80%. Requirement IDs refer to `docs/PRD.md`.
 
 Scope: `apps/ai`, `apps/web`, `packages/db`, `packages/genui`, `evals/`, `deploy/`. See ADR-0003.
 
-| Day | Deliverables                                                                                                                                                                       |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Monorepo scaffold. OpenUI spike (2 hours, AS1). Prisma schema and first migration (pgvector, RLS, `tsvector`). Ingestion: parse, normalize, chunk, embed. Seed script.             |
-| 2   | Hybrid search with RRF. MCP server with six tools, prompts and resources, PAT auth. Sandboxed fetcher. Heuristic scan and LLM judge. Retrieval and red-team evaluation runners.    |
-| 3   | Web app: login, library, editor, import, tokens. Chat with SSE and OpenUI components. Langfuse traces and feedback. Compose file. README with the evaluation table and a demo GIF. |
+M-1 has two phases. Phase A builds the tools first. Phase B adds the UI and connects it to the services.
+
+| Phase                    | Order | Deliverables                                                                                                                                                                                                                   |
+| ------------------------ | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A. Tools                 | 1     | Monorepo scaffold. Spikes (AS1, AS2). Prisma schema and first migration (pgvector, RLS, `tsvector`). Ingestion: parse, normalize, scan, chunk, embed. Hybrid search with RRF. Sandboxed fetcher. Heuristic scan and LLM judge. |
+| A. Tools                 | 2     | MCP server: transport, PAT auth, read tools. Langfuse traces.                                                                                                                                                                  |
+| A. Tools                 | 3     | Assets: REST API for assets, drafts, publish and render. Imports. Search endpoint. MCP write tools, prompts and resources.                                                                                                     |
+| A. Tools                 | 4     | Seed script. Compose file for the API and `/mcp`. Retrieval and red-team evaluation runners.                                                                                                                                   |
+| B. UI/UX and integration | 5     | Chat graph with SSE. OpenUI components. Web app: login, library, editor, import, tokens, chat. Browser demo test. README with the evaluation table and a demo GIF.                                                             |
+
+Phase A is done when the API and MCP demo test (SL-33) passes and the evaluation runners give results.
+Phase B starts after phase A. Do not start phase B work before phase A is done, unless the maintainer tells you to.
 
 Exit criteria: the demo script in `docs/PRD.md` section 7 works. The evaluation table is in the README.
 
