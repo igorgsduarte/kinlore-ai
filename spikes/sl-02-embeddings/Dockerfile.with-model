@@ -1,0 +1,49 @@
+# syntax=docker/dockerfile:1
+# Spike SL-02 (subtask 02b). Throwaway. Not production code.
+# A copy of apps/ai/Dockerfile (with the `local` extra), plus the model files of
+# intfloat/multilingual-e5-base in one last layer, in the Hugging Face cache layout.
+#
+# Build context: repository root. The model comes from a named build context `hfmodel`:
+# the folder `models--intfloat--multilingual-e5-base` of a local Hugging Face cache that holds
+# only the files that sentence-transformers needs (see docs/spikes/0002-local-embeddings.md).
+#
+#   docker build -f spikes/sl-02-embeddings/Dockerfile.with-model \
+#     --build-context hfmodel=$HOME/.cache/huggingface/hub/models--intfloat--multilingual-e5-base \
+#     --target with-model -t kinlore-sl02-ai:with-model .
+#
+# Target `bench` adds psutil and the spike scripts for the container measurement. Its extra
+# layers are not part of the size comparison.
+FROM ghcr.io/astral-sh/uv:python3.13-bookworm-slim AS build
+ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=0
+WORKDIR /app
+COPY apps/ai/pyproject.toml apps/ai/uv.lock apps/ai/README.md ./
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --locked --no-dev --extra local --no-install-project
+COPY apps/ai/src ./src
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --locked --no-dev --extra local
+
+FROM python:3.13-slim-bookworm AS with-model
+RUN useradd --create-home --uid 10001 kinlore
+WORKDIR /app
+COPY --from=build --chown=kinlore:kinlore /app /app
+ENV PATH="/app/.venv/bin:$PATH" KINLORE_HOST=0.0.0.0 KINLORE_PORT=8000
+# Model layer: only refs/ and snapshots/ (no blobs, no ONNX/OpenVINO/TF weights).
+# The path is outside the compose `models` volume (/home/kinlore/.cache/huggingface),
+# so the volume does not hide it and Docker does not copy it into the volume.
+COPY --from=hfmodel --chown=root:root refs /opt/hf/hub/models--intfloat--multilingual-e5-base/refs
+COPY --from=hfmodel --chown=root:root snapshots /opt/hf/hub/models--intfloat--multilingual-e5-base/snapshots
+ENV HF_HUB_CACHE=/opt/hf/hub HF_HUB_OFFLINE=1
+USER kinlore
+EXPOSE 8000
+HEALTHCHECK CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')"]
+CMD ["kinlore-ai", "serve"]
+
+FROM with-model AS bench
+USER root
+RUN pip install --no-cache-dir --target /opt/bench/lib psutil
+COPY spikes/sl-02-embeddings/bench.py spikes/sl-02-embeddings/samples.py spikes/sl-02-embeddings/run_all.py /opt/bench/
+ENV PYTHONPATH=/opt/bench/lib TOKENIZERS_PARALLELISM=false
+WORKDIR /opt/bench
+USER kinlore
+CMD ["python", "run_all.py", "--warm-only", "--tag", "container"]
