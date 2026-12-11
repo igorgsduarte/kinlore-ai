@@ -1,0 +1,8 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+Dicas para escrever boas mensagens de commit
+
+- Use o padrão Conventional Commits: `feat(api): adiciona filtro por tag`.
+- Escreva o resumo com até 72 caracteres.
+- Explique o "porquê" no corpo da mensagem, não só o "o quê".
+- Faça commits pequenos, com uma mudança lógica cada.
+- Referencie o ticket no rodapé: `Refs: PAY-123`.

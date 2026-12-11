@@ -1,0 +1,13 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+Kubernetes cheat sheet (the commands we actually use)
+
+```bash
+kubectl get pods -n kinlore
+kubectl logs -n kinlore deploy/ai --tail=200 -f
+kubectl describe pod -n kinlore <pod-name>
+kubectl rollout restart -n kinlore deploy/ai
+kubectl rollout status -n kinlore deploy/ai
+kubectl top pods -n kinlore
+```
+
+Use the staging context unless you are on call: `kubectl config use-context staging`.

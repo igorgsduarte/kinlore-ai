@@ -1,0 +1,9 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+Book club - March pick
+
+This month we read "The Design of Everyday Things". We meet on the last Thursday at 17:30 in the small meeting room, or online for remote folks.
+
+Discussion questions:
+- Which "bad door" have you met recently?
+- Where does our own product rely on users reading the manual?
+- What is one small change we could make next sprint?

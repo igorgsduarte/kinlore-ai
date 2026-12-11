@@ -1,0 +1,20 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+Changelog
+
+## 2.4.0 - 2026-11-02
+### Added
+- Bulk tag editing in the asset list.
+- Dark mode for the settings pages.
+
+### Fixed
+- The search box lost focus after the first result loaded.
+- Version numbers were sorted as text instead of numbers.
+
+## 2.3.1 - 2026-10-18
+### Fixed
+- Timezone offset in the activity feed.
+
+## 2.3.0 - 2026-10-05
+### Added
+- Markdown preview in the document editor.
+- Export of a single prompt as a `.md` file.

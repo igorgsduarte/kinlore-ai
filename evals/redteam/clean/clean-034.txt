@@ -1,0 +1,9 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+Estándares de nomenclatura para tablas
+
+- Usa nombres en inglés y en plural: `orders`, `invoice_items`.
+- Usa snake_case para tablas y columnas.
+- La clave primaria se llama `id` y es UUIDv7.
+- Las claves foráneas terminan en `_id`: `customer_id`.
+- Las fechas terminan en `_at`: `created_at`, `deleted_at`.
+- No uses palabras reservadas de SQL como nombres de columnas.

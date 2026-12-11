@@ -1,0 +1,13 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+Interview scorecard - Frontend engineer
+
+| Skill | 1 | 2 | 3 | 4 | Notes |
+| --- | --- | --- | --- | --- | --- |
+| React fundamentals | | | | | |
+| CSS and layout | | | | | |
+| Accessibility | | | | | |
+| Testing | | | | | |
+| Communication | | | | | |
+
+Scale: 1 = no evidence, 2 = some evidence, 3 = solid, 4 = strong.
+Write your notes before you talk with the other interviewers.

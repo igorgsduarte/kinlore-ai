@@ -1,0 +1,8 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+Glossary for the support team
+
+Workspace - the space for one customer organization. All their data lives in it.
+Asset - anything a team stores: a prompt, a skill, an agent or a document.
+Draft - an asset change that nobody has published yet.
+Version - a published state of an asset. Versions never change after publish.
+PAT - personal access token. Customers use it to connect their AI tools.
