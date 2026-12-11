@@ -13,6 +13,16 @@
 #   6. The script never prints the value of an environment variable whose name matches
 #      KEY, TOKEN, SECRET or PASSWORD (stdout and stderr).
 #   7. The script exits 0 on success.
+#   8. When the script CREATES deploy/.env, it fills every variable that is empty in the
+#      example and whose name matches PASSWORD or SESSION_SECRET with a random value of at
+#      least 24 characters. The value uses only [A-Za-z0-9+/_-]: no quote, space or "=".
+#      The value is safe on one KEY=value line.
+#   9. Other empty variables (provider API keys, Langfuse keys) stay empty. Variables that
+#      already have a value in the example stay unchanged.
+#  10. The generated passwords for the three database roles are distinct from each other.
+#  11. The script never prints a generated value (stdout and stderr).
+#  12. An existing deploy/.env is never changed, even when it has empty password values.
+#  13. On a second run, the generated values stay the same.
 #
 # Usage: scripts/test-codespaces-bootstrap.sh
 set -euo pipefail
@@ -81,12 +91,15 @@ fi
 
 # 2. Existing deploy/.env is never overwritten.
 L2="$TMP/l2"; new_layout "$L2"
-printf 'KINLORE_SENTINEL=keep-me-123\n' > "$L2/deploy/.env"
+printf 'KINLORE_SENTINEL=keep-me-123
+KINLORE_DB_OWNER_PASSWORD=
+' > "$L2/deploy/.env"
 rc=0; run_script "$L2" "$TMP/out2" || rc=$?
 if [ "$rc" -ne 0 ]; then
   fail "2 does not overwrite an existing deploy/.env" "exit code $rc"
-elif [ "$(cat "$L2/deploy/.env")" != "KINLORE_SENTINEL=keep-me-123" ]; then
-  fail "2 does not overwrite an existing deploy/.env" "sentinel line was changed"
+elif [ "$(cat "$L2/deploy/.env")" != "$(printf 'KINLORE_SENTINEL=keep-me-123
+KINLORE_DB_OWNER_PASSWORD=')" ]; then
+  fail "2 does not overwrite an existing deploy/.env" "sentinel line or empty password line was changed"
 else
   pass "2 does not overwrite an existing deploy/.env"
 fi
@@ -125,6 +138,81 @@ if [ "$rc" -eq 0 ] && [ -f "$L5/deploy/.env" ] && [ ! -f "$TMP/deploy/.env" ]; t
   pass "5 finds the repository root from its own location"
 else
   fail "5 finds the repository root from its own location" "exit code $rc, or deploy/.env was written in the wrong place"
+fi
+
+# Layout with an example that has empty passwords (checks 6 to 10).
+PW_EXAMPLE=$'KINLORE_DB_OWNER_PASSWORD=\nKINLORE_DB_APP_PASSWORD=\nKINLORE_DB_AI_PASSWORD=\nKINLORE_ADMIN_PASSWORD=\nKINLORE_SESSION_SECRET=\nOPENAI_API_KEY=\nKINLORE_ADMIN_EMAIL=admin@kinlore.local\nKINLORE_PRESET_PASSWORD=already-set'
+L6="$TMP/l6"; new_layout "$L6"
+printf '%s\n' "$PW_EXAMPLE" > "$L6/deploy/.env.example"
+rc=0; run_script "$L6" "$TMP/out6a" || rc=$?
+env6() { grep -E "^$1=" "$L6/deploy/.env" 2>/dev/null | head -n 1 | cut -d= -f2- || true; }
+first6="$(cat "$L6/deploy/.env" 2>/dev/null || echo MISSING)"
+
+# 6. Empty PASSWORD and SESSION_SECRET variables get a random, safe value of 24+ characters.
+bad=""
+for k in KINLORE_DB_OWNER_PASSWORD KINLORE_DB_APP_PASSWORD KINLORE_DB_AI_PASSWORD KINLORE_ADMIN_PASSWORD KINLORE_SESSION_SECRET; do
+  v="$(env6 "$k")"
+  if ! printf '%s' "$v" | grep -qE '^[A-Za-z0-9+/_-]{24,}$'; then bad="$bad $k"; fi
+done
+if [ "$rc" -ne 0 ]; then
+  fail "6 fills empty PASSWORD and SESSION_SECRET variables" "exit code $rc"
+elif [ -n "$bad" ]; then
+  fail "6 fills empty PASSWORD and SESSION_SECRET variables" "empty or unsafe value for:$bad"
+else
+  pass "6 fills empty PASSWORD and SESSION_SECRET variables"
+fi
+
+# 7. The three database passwords are distinct (and non-empty).
+o="$(env6 KINLORE_DB_OWNER_PASSWORD)"; a="$(env6 KINLORE_DB_APP_PASSWORD)"; i="$(env6 KINLORE_DB_AI_PASSWORD)"
+if [ -z "$o" ] || [ -z "$a" ] || [ -z "$i" ]; then
+  fail "7 database passwords are distinct" "a database password is empty"
+elif [ "$o" = "$a" ] || [ "$o" = "$i" ] || [ "$a" = "$i" ]; then
+  fail "7 database passwords are distinct" "two database passwords are equal"
+else
+  pass "7 database passwords are distinct"
+fi
+
+# 8. Other empty variables stay empty. Variables with a value stay unchanged.
+if [ ! -f "$L6/deploy/.env" ]; then
+  fail "8 leaves other variables unchanged" "deploy/.env was not created"
+elif [ -z "$(env6 KINLORE_SESSION_SECRET)" ]; then
+  fail "8 leaves other variables unchanged" "generation did not run (KINLORE_SESSION_SECRET is empty)"
+elif [ -n "$(env6 OPENAI_API_KEY)" ]; then
+  fail "8 leaves other variables unchanged" "OPENAI_API_KEY was filled"
+elif [ "$(env6 KINLORE_ADMIN_EMAIL)" != "admin@kinlore.local" ] || [ "$(env6 KINLORE_PRESET_PASSWORD)" != "already-set" ]; then
+  fail "8 leaves other variables unchanged" "a variable with a value was changed"
+else
+  pass "8 leaves other variables unchanged"
+fi
+
+# 9. The script never prints a generated value.
+leaked=0; checked=0
+for k in KINLORE_DB_OWNER_PASSWORD KINLORE_DB_APP_PASSWORD KINLORE_DB_AI_PASSWORD KINLORE_ADMIN_PASSWORD KINLORE_SESSION_SECRET; do
+  v="$(env6 "$k")"
+  if [ -n "$v" ]; then
+    checked=$((checked + 1))
+    if grep -qF -- "$v" "$TMP/out6a"; then leaked=1; fi
+  fi
+done
+if [ "$checked" -eq 0 ]; then
+  fail "9 does not print generated values" "no generated value to check (generation did not run)"
+elif [ "$leaked" -ne 0 ]; then
+  fail "9 does not print generated values" "output contains a generated value"
+else
+  pass "9 does not print generated values"
+fi
+
+# 10. A second run keeps the generated values.
+rc=0; run_script "$L6" "$TMP/out6b" || rc=$?
+second6="$(cat "$L6/deploy/.env" 2>/dev/null || echo MISSING)"
+if [ "$rc" -ne 0 ]; then
+  fail "10 keeps generated values on a second run" "exit code $rc"
+elif [ -z "$(env6 KINLORE_DB_OWNER_PASSWORD)" ]; then
+  fail "10 keeps generated values on a second run" "no generated value to compare (generation did not run)"
+elif [ "$first6" != "$second6" ]; then
+  fail "10 keeps generated values on a second run" "deploy/.env changed on the second run"
+else
+  pass "10 keeps generated values on a second run"
 fi
 
 finish
