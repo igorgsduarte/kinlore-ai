@@ -41,7 +41,7 @@ One subtask takes 1 hour or less.
 | 1    | CS-01, CS-02 | Orca path known. Check script fails for the right reason. | Done, waiting for approval |
 | 2    | CS-03, CS-04 | `devcontainer.json` passes the check. Bootstrap test fails for the right reason. | Done, waiting for approval |
 | 3    | CS-05, CS-06 | Bootstrap test passes. Documentation draft complete.     | Done, waiting for approval |
-| 4    | CS-07, CS-08 | Reviewer verdict `ACCEPT`.                               | Planned |
+| 4    | CS-07, CS-08 | Reviewer verdict `ACCEPT`.                               | Done, waiting for approval |
 | 5    | CS-09        | Stack runs in a real Codespace.                          | Planned |
 
 ## 5. Execution rules
@@ -89,3 +89,4 @@ One subtask takes 1 hour or less.
 | 2026-12-11 | Wave 1 done. CS-02: test commit 17cc380. CS-01: Orca needs `orca-ide serve` in the Codespace and an SSH port forward (6768). Native SSH setup is unconfirmed. Waiting for approval of wave 2. |
 | 2026-12-11 | Wave 2 done. Tests: c852562 (sshd check), 57402c2 (bootstrap test). Code: 0fc9aea (devcontainer.json). Open: Node 26 feature support and community uv feature are unverified until CS-09. Waiting for approval of wave 3. |
 | 2026-12-11 | Wave 3 done. CS-05: 2c3661c (bootstrap script, 5 of 5 tests). CS-06: b843f98 (docs/codespaces.md). Open: bootstrap exits 0 when an install fails; STE estimate about 85%, to be checked in CS-08. Waiting for approval of wave 4. |
+| 2026-12-11 | Wave 4 done. CS-07: 9f4f6ef (exec bit), 02fd03d (AGENTS.md and README links). CS-08 verdict: ACCEPT. Open: chat model defaults use OpenAI but no OPENAI_API_KEY secret; STE tightening in docs/codespaces.md; README quick start has 6 commands. Waiting for approval of wave 5. |
