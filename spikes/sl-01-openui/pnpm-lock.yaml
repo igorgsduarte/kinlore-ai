@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@kinlore/genui':
+        specifier: file:../../packages/genui
+        version: file:../../packages/genui(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@openuidev/react-lang':
         specifier: 1.3.0
         version: 1.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
@@ -195,6 +198,11 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@kinlore/genui@file:../../packages/genui':
+    resolution: {directory: ../../packages/genui, type: directory}
+    peerDependencies:
+      react: ^19.3.0
+
   '@openuidev/devtools@0.3.2':
     resolution: {integrity: sha512-ToTW6bDbCrz5pmPmtZ7tXddTBcE5R4D+pRyuyuF1cT3T2XhbwYfwMWF+Fpq+Fl9USNwUxWkMSSeiajtNbRbkOQ==}
     peerDependencies:
@@ -370,6 +378,16 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
+
+  '@kinlore/genui@file:../../packages/genui(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@openuidev/react-lang': 1.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
+      react: 19.3.1
+      zod: 4.6.7
+    transitivePeerDependencies:
+      - '@modelcontextprotocol/sdk'
+      - react-dom
+      - react-native
 
   '@openuidev/devtools@0.3.2(@openuidev/observability@0.0.4)(@openuidev/react-lang@1.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:

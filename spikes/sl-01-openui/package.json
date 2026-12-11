@@ -6,10 +6,16 @@
   "type": "module",
   "description": "Throwaway spike SL-01: OpenUI Lang without a Thesys account. Not production code.",
   "scripts": {
+    "check": "pnpm typecheck && pnpm render && pnpm prompt && pnpm eval-input && pnpm stream && pnpm invalid",
     "render": "tsx src/render-check.tsx",
+    "prompt": "tsx src/prompt-check.ts",
+    "eval-input": "tsx src/eval-input-check.ts",
+    "stream": "tsx src/stream-check.tsx",
+    "invalid": "tsx src/invalid-check.tsx",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@kinlore/genui": "file:../../packages/genui",
     "@openuidev/react-lang": "1.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
