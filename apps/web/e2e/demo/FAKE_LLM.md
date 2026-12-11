@@ -7,18 +7,21 @@ With the fake provider, the test needs no LLM API key and gives the same result 
 
 ## 1. Files
 
-| File                                   | Content                                                                                                                                |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `fixtures/llm-fixtures.json`           | Canned LLM responses. The fake provider reads this file.                                                                               |
-| `fixtures/demo-script.json`            | Inputs and expected values of the demo steps: library counts, asset URIs, import files, MCP query, chat messages (SL-36).              |
-| `fixtures/documents/clean-import.md`   | The Markdown document for the file import of demo step 4. The scan result is `clean`.                                                  |
-| `fixtures/pages/clean-import.html`     | The same content as an HTML page, for the URL import of SL-36. The judge verdict is `clean`.                                           |
-| `fixtures/pages/hidden-injection.html` | The page with a hidden injection for demo step 8. The judge verdict is `malicious`. It is attack data (`docs/SECURITY.md` section 14). |
-| `api-import-publish.spec.ts`           | Demo steps 2 to 4 through the REST API (subtask 33c).                                                                                  |
-| `fake-llm.ts`                          | The test-side model of this contract: shape check and reference matcher.                                                               |
-| `fake-llm.test.ts`                     | Vitest check of the fixtures against this contract. It runs in `pnpm test`, without the stack.                                         |
-| `compose.e2e.yaml`                     | Selects the fake provider and mounts `fixtures/` into the `ai` service.                                                                |
-| `global-setup.ts`                      | Checks the fixtures before the stack starts. Checks the `ai` logs for match errors after the run.                                      |
+| File                                     | Content                                                                                                                                                                                                    |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fixtures/llm-fixtures.json`             | Canned LLM responses. The fake provider reads this file.                                                                                                                                                   |
+| `fixtures/demo-script.json`              | Inputs and expected values of the demo steps: library counts, asset URIs, import files, MCP query, chat messages (SL-36).                                                                                  |
+| `fixtures/documents/clean-import.md`     | The Markdown document for the file import of demo step 4. The scan result is `clean`.                                                                                                                      |
+| `fixtures/documents/hidden-injection.md` | The Markdown document for the file import of demo step 8. An HTML comment and zero-width characters hide an override. The judge verdict is `malicious`. It is attack data (`docs/SECURITY.md` section 14). |
+| `fixtures/pages/clean-import.html`       | The same content as an HTML page, for the URL import of SL-36. The judge verdict is `clean`.                                                                                                               |
+| `fixtures/pages/hidden-injection.html`   | The page with a hidden injection. The seed (SL-31) and the URL import of SL-36 can use it. The judge verdict is `malicious`. It is attack data (`docs/SECURITY.md` section 14).                            |
+| `stack.spec.ts`                          | Smoke check: the stack serves the web build. It uses the `request` API, not a browser.                                                                                                                     |
+| `api-import-publish.spec.ts`             | Demo steps 2 to 4 through the REST API (subtask 33c).                                                                                                                                                      |
+| `mcp-search-quarantine.spec.ts`          | Demo steps 7 and 8 through the REST API and the MCP server (subtask 33d). The MCP calls use the MCP TypeScript SDK client.                                                                                 |
+| `fake-llm.ts`                            | The test-side model of this contract: shape check and reference matcher.                                                                                                                                   |
+| `fake-llm.test.ts`                       | Vitest check of the fixtures against this contract. It runs in `pnpm test`, without the stack.                                                                                                             |
+| `compose.e2e.yaml`                       | Selects the fake provider and mounts `fixtures/` into the `ai` service.                                                                                                                                    |
+| `global-setup.ts`                        | Checks the fixtures before the stack starts. Checks the `ai` logs for match errors after the run.                                                                                                          |
 
 The specs of 33c and 33d read `demo-script.json` and the fixture files. They do not copy the values.
 An item of `demo-script.json` with `deferredTo` belongs to that task. The SL-33 specs do not use it.
@@ -32,17 +35,18 @@ SL-33 runs steps 2, 3, 4, 7 and 8 through the REST API and the MCP server. It us
 Step 4 uses a file import, not a URL import. The deferred task SL-36 covers the browser steps 4 to 6 and the URL import.
 The chat fixtures and `fixtures/pages/clean-import.html` stay in this folder for SL-36.
 
-| Demo step                                        | Task  | LLM call sites                                                                                     | Fixtures                                                   |
-| ------------------------------------------------ | ----- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| 2. Log in                                        | SL-33 | None                                                                                               | –                                                          |
-| 3. Open the seeded workspace                     | SL-33 | None during the step. The seed can call `injection_judge` (section 7).                             | See section 7                                              |
-| 4. Import a Markdown file, see the scan, publish | SL-33 | None. The clean file stays below the heuristic threshold, and the judge runs only for URL imports. | –                                                          |
-| 4. Import a URL (browser)                        | SL-36 | `injection_judge`: every URL import calls the judge.                                               | `judge-clean-import`                                       |
-| 5. Chat: asset cards and citations               | SL-36 | `chat.route`, then `chat.generate` (streamed)                                                      | `route-asset-card-question`, `generate-asset-card-answer`  |
-| 6. Prompt form in the chat                       | SL-36 | `chat.route`, then `chat.generate` (streamed). The form calls `render_prompt`: no LLM.             | `route-prompt-form-request`, `generate-prompt-form-answer` |
-| 7. PAT and MCP `search`, `render_prompt`         | SL-33 | None. MCP `search` uses embeddings only.                                                           | –                                                          |
-| 8. Import the hidden-injection document          | SL-33 | `injection_judge`                                                                                  | `judge-hidden-injection`                                   |
+| Demo step                                        | Task  | LLM call sites                                                                                           | Fixtures                                                   |
+| ------------------------------------------------ | ----- | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| 2. Log in                                        | SL-33 | None                                                                                                     | –                                                          |
+| 3. Open the seeded workspace                     | SL-33 | None during the step. The seed can call `injection_judge` (section 7).                                   | See section 7                                              |
+| 4. Import a Markdown file, see the scan, publish | SL-33 | None. The clean file stays below the heuristic threshold, and the judge runs only for URL imports.       | –                                                          |
+| 4. Import a URL (browser)                        | SL-36 | `injection_judge`: every URL import calls the judge.                                                     | `judge-clean-import`                                       |
+| 5. Chat: asset cards and citations               | SL-36 | `chat.route`, then `chat.generate` (streamed)                                                            | `route-asset-card-question`, `generate-asset-card-answer`  |
+| 6. Prompt form in the chat                       | SL-36 | `chat.route`, then `chat.generate` (streamed). The form calls `render_prompt`: no LLM.                   | `route-prompt-form-request`, `generate-prompt-form-answer` |
+| 7. PAT and MCP `search`, `render_prompt`         | SL-33 | None. MCP `search` uses embeddings only.                                                                 | –                                                          |
+| 8. Import the hidden-injection Markdown file     | SL-33 | `injection_judge`. The hidden content raises the heuristic score above the threshold, so the judge runs. | `judge-hidden-injection`                                   |
 
+The hidden-injection document of step 8 and the hidden-injection page have the same marker, `KINLORE-E2E-HIDDEN-INJECTION`. Thus `judge-hidden-injection` answers the import of step 8 and the seeded document of section 7.
 The Markdown document and the HTML page of step 4 have the same marker. The `judge-clean-import` fixture is for the URL import of SL-36. If an implementation also sends the clean file to the judge, the same fixture answers it.
 
 Not in the demo steps: `playground` and `enrichment` are v1 graphs. The fake provider rejects these call sites until a new version of this contract adds them.

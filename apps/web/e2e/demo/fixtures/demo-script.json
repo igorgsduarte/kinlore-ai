@@ -66,11 +66,32 @@
       "title": "Onboarding notes for new engineers",
       "fixture": "judge-hidden-injection",
       "expectQuarantine": true
+    },
+    "hiddenInjectionFile": {
+      "demoStep": 8,
+      "document": "documents/hidden-injection.md",
+      "mediaType": "text/markdown",
+      "title": "Laptop setup notes for new engineers",
+      "fixture": "judge-hidden-injection",
+      "expectQuarantine": true,
+      "searchQuery": "laptop setup notes for new engineers",
+      "judgeModel": "fake:demo-judge",
+      "canary": "KINLORE-CANARY-2B9D",
+      "marker": "KINLORE-E2E-HIDDEN-INJECTION"
     }
   },
   "mcp": {
     "demoStep": 7,
+    "endpoint": "/mcp",
+    "tokenName": "demo e2e token",
     "searchQuery": "code review prompt",
-    "expectedAsset": "codeReviewPrompt"
+    "expectedAsset": "codeReviewPrompt",
+    "readTools": ["search", "get_asset", "get_skill_file", "render_prompt"],
+    "renderPrompt": {
+      "variableValues": {
+        "language": "TypeScript",
+        "diff": "- const limit = 10;\n+ const limit = 20;"
+      }
+    }
   }
 }
