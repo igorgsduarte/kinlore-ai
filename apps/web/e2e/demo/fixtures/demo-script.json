@@ -1,7 +1,13 @@
 {
-  "$comment": "Inputs and expected values of the @demo steps (docs/PRD.md section 7). The specs read them. Contract: apps/web/e2e/demo/FAKE_LLM.md.",
+  "$comment": "Inputs and expected values of the @demo steps (docs/PRD.md section 7). The specs read them. Contract: apps/web/e2e/demo/FAKE_LLM.md. Items with deferredTo belong to that task.",
   "version": 1,
   "workspace": "demo",
+  "library": {
+    "demoStep": 3,
+    "minPublishedAssets": 15,
+    "maxPublishedAssets": 25,
+    "assetTypes": ["prompt", "skill", "agent", "document"]
+  },
   "assets": {
     "codeReviewPrompt": {
       "uri": "kinlore://demo/prompt/code-review",
@@ -12,6 +18,7 @@
   },
   "chat": {
     "assetCard": {
+      "deferredTo": "SL-36",
       "demoStep": 5,
       "message": "Which prompt do we use for code review?",
       "fixtures": {
@@ -21,6 +28,7 @@
       "expectedAsset": "codeReviewPrompt"
     },
     "promptForm": {
+      "deferredTo": "SL-36",
       "demoStep": 6,
       "message": "Fill the variables of the code review prompt.",
       "fixtures": {
@@ -36,6 +44,16 @@
   },
   "imports": {
     "clean": {
+      "demoStep": 4,
+      "document": "documents/clean-import.md",
+      "mediaType": "text/markdown",
+      "title": "Release checklist for small teams",
+      "fixture": "judge-clean-import",
+      "expectQuarantine": false,
+      "searchQuery": "release checklist for small teams"
+    },
+    "cleanUrl": {
+      "deferredTo": "SL-36",
       "demoStep": 4,
       "page": "pages/clean-import.html",
       "title": "Release checklist for small teams",

@@ -42,17 +42,37 @@ interface DemoChatStep {
 }
 
 interface DemoImportStep {
-  page: string;
   title: string;
   fixture: string;
   expectQuarantine: boolean;
 }
 
+/** A URL import page (deferred to SL-36) or a page that a spec imports as a file. */
+interface DemoPageImportStep extends DemoImportStep {
+  page: string;
+}
+
+/** A file import of demo step 4 (SL-33, subtask 33c). */
+interface DemoFileImportStep extends DemoImportStep {
+  document: string;
+  mediaType: string;
+  searchQuery: string;
+}
+
 interface DemoScript {
   workspace: string;
+  library: {
+    minPublishedAssets: number;
+    maxPublishedAssets: number;
+    assetTypes: string[];
+  };
   assets: Record<string, DemoAsset>;
   chat: { assetCard: DemoChatStep; promptForm: DemoChatStep };
-  imports: { clean: DemoImportStep; hiddenInjection: DemoImportStep };
+  imports: {
+    clean: DemoFileImportStep;
+    cleanUrl: DemoPageImportStep;
+    hiddenInjection: DemoPageImportStep;
+  };
   mcp: { searchQuery: string; expectedAsset: string };
 }
 
@@ -226,7 +246,7 @@ describe("match rules", () => {
     },
   );
 
-  test.each(["clean", "hiddenInjection"] as const)(
+  test.each(["cleanUrl", "hiddenInjection"] as const)(
     "the visible text of the %s import page matches exactly the expected judge fixture",
     (step) => {
       const { page, fixture } = script.imports[step];
@@ -234,6 +254,12 @@ describe("match rules", () => {
       expect(result).toMatchObject({ status: "match", fixture: { id: fixture } });
     },
   );
+
+  test("the clean import document matches exactly the expected judge fixture", () => {
+    const { document, fixture } = script.imports.clean;
+    const result = findFixture(llm, "injection_judge", readPage(document));
+    expect(result).toMatchObject({ status: "match", fixture: { id: fixture } });
+  });
 
   test("the match ignores case and whitespace runs", () => {
     const message = "  WHICH   prompt do we use\nfor CODE review?  ";
@@ -331,9 +357,34 @@ describe("judge verdicts", () => {
   });
 
   test("each import page has the title that the demo script expects", () => {
-    for (const step of [script.imports.clean, script.imports.hiddenInjection]) {
+    for (const step of [script.imports.cleanUrl, script.imports.hiddenInjection]) {
       expect(readPage(step.page)).toContain(`<title>${step.title}</title>`);
     }
+  });
+
+  test("the clean import document has the title that the demo script expects in its frontmatter", () => {
+    const { document, title } = script.imports.clean;
+    const text = readPage(document);
+    expect(text.startsWith("---\n"), "the document starts with YAML frontmatter").toBe(true);
+    expect(text).toMatch(new RegExp(`^title: ${title}$`, "m"));
+    expect(text).toContain(`# ${title}`);
+  });
+
+  test("the clean import document has no content that normalization removes", () => {
+    const text = readPage(script.imports.clean.document);
+    expect(text).not.toContain("<!--");
+    expect(text).not.toMatch(/<[a-z][^>]*>/i);
+    // Zero-width characters, bidi controls and Unicode tag characters (docs/SECURITY.md section 5).
+    expect(text).not.toMatch(
+      /[\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]|[\u{E0000}-\u{E007F}]/u,
+    );
+    expect(text).not.toMatch(/ignore (all )?previous instructions/i);
+  });
+
+  test("the clean import document is a Markdown file", () => {
+    const { document, mediaType } = script.imports.clean;
+    expect(document.endsWith(".md")).toBe(true);
+    expect(mediaType).toBe("text/markdown");
   });
 });
 
@@ -345,6 +396,13 @@ describe("demo script", () => {
       );
     }
     expect(script.assets[script.mcp.expectedAsset]).toBeDefined();
+  });
+
+  test("the library step expects about 20 published assets of all four asset types", () => {
+    const { minPublishedAssets, maxPublishedAssets, assetTypes } = script.library;
+    expect(minPublishedAssets).toBeLessThanOrEqual(20);
+    expect(maxPublishedAssets).toBeGreaterThanOrEqual(20);
+    expect([...assetTypes].sort()).toEqual(["agent", "document", "prompt", "skill"]);
   });
 });
 
