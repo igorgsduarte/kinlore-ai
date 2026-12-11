@@ -17,7 +17,7 @@ In M-1 it also has a temporary REST API for the web app. That API moves to `apps
 
 ## Stack
 
-Tool versions are proposed. `docs/REPO_STRUCTURE.md` confirms them.
+`docs/REPO_STRUCTURE.md` gives the tool versions.
 
 | Area | Tool |
 |---|---|
@@ -48,7 +48,9 @@ Source root: `src/kinlore_ai/`. Organize code by domain, not by technical layer.
 | `api/` | HTTP routes: chat SSE, temporary M-1 REST |
 | `providers/` | Interfaces and implementations: `EmbeddingProvider`, `LLMProvider`, `Reranker`, `StorageBackend`, `InjectionDetector`, `SourceParser` |
 | `db/` | SQLAlchemy Core table definitions and repositories |
+| `workers/` | Job and outbox consumers |
 | `observability/` | OpenTelemetry and Langfuse setup |
+| `cli.py` | `kinlore-ai` command |
 | `settings.py` | Typed configuration |
 
 Other folders: `tests/` (mirrors `src/`), `evals/` (evaluation runners; datasets are in the root `evals/`).

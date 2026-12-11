@@ -26,6 +26,21 @@ They are the target design. Create them when you build the related feature. Then
 - The hooks need the `graphify` command on `PATH`. Install it with `uv tool install graphifyy`.
 - Do not remove or bypass these hooks.
 
+### Task roles (subagents)
+
+`AGENTS.md` requires three roles for each task. In Claude Code, each role is a subagent in `.claude/agents/`.
+
+| Step | Subagent              | Can edit files  |
+| ---- | --------------------- | --------------- |
+| 1    | `test-author`         | Yes, tests only |
+| 2    | `implementer`         | Yes, no tests   |
+| 3    | `acceptance-reviewer` | No              |
+
+- Start a new subagent for each role. Never use `fork` for a role. A fork copies the context of the session.
+- Give each subagent only the task description, the acceptance criteria and the commit hashes.
+- Do not write the tests or the code in the main session. The main session coordinates the roles.
+- Give the reviewer verdict to the user without changes.
+
 ### Subagents
 
 - Put the graphify rule from the section below in every subagent prompt that explores code.

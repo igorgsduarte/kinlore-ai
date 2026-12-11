@@ -26,9 +26,9 @@ It contains the Prisma schema and all migrations for schemas `core` and `rag`.
 
 ## Commands (planned)
 
-| Task | Command |
-|---|---|
-| Create a migration | `pnpm --filter @kinlore/db migrate:dev --create-only --name <name>` |
-| Apply migrations | `pnpm --filter @kinlore/db migrate:deploy` |
-| Generate the client | `pnpm --filter @kinlore/db generate` |
-| Run the isolation tests | `pnpm --filter @kinlore/db test:isolation` |
+| Task                    | Command                                                             |
+| ----------------------- | ------------------------------------------------------------------- |
+| Create a migration      | `pnpm --filter @kinlore/db migrate:dev --create-only --name <name>` |
+| Apply migrations        | `pnpm --filter @kinlore/db migrate:deploy`                          |
+| Generate the client     | `pnpm --filter @kinlore/db generate`                                |
+| Run the isolation tests | `pnpm --filter @kinlore/db test:isolation`                          |

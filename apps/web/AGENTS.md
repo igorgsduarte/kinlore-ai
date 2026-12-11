@@ -10,31 +10,31 @@ In M-1 it calls `apps/ai` directly. From M0, `apps/core` serves the build and th
 
 ## Stack
 
-Tool versions are proposed. `docs/REPO_STRUCTURE.md` confirms them.
+`docs/REPO_STRUCTURE.md` gives the tool versions.
 
-| Area | Tool |
-|---|---|
-| Build | Vite, TypeScript (strict) |
-| UI components | shadcn/ui (Radix), Tailwind CSS |
-| Generative UI | OpenUI `@openuidev/react-lang` with the library from `@kinlore/genui` |
-| Server state | TanStack Query with the client from `@kinlore/api-client` |
-| Routing | TanStack Router |
-| Markdown editor (M-1) | CodeMirror 6 with live preview. A WYSIWYG editor comes in MVP+. |
-| i18n | i18next. English in M-1. PT-BR and es-419 in MVP+. |
-| Tests | Vitest, Testing Library, Playwright, axe |
+| Area                  | Tool                                                                  |
+| --------------------- | --------------------------------------------------------------------- |
+| Build                 | Vite, TypeScript (strict)                                             |
+| UI components         | shadcn/ui (Radix), Tailwind CSS                                       |
+| Generative UI         | OpenUI `@openuidev/react-lang` with the library from `@kinlore/genui` |
+| Server state          | TanStack Query with the client from `@kinlore/api-client`             |
+| Routing               | TanStack Router                                                       |
+| Markdown editor (M-1) | CodeMirror 6 with live preview. A WYSIWYG editor comes in MVP+.       |
+| i18n                  | i18next. English in M-1. PT-BR and es-419 in MVP+.                    |
+| Tests                 | Vitest, Testing Library, Playwright, axe                              |
 
 ## Folder map
 
-| Folder | Content |
-|---|---|
-| `src/features/library/` | Asset list, search, filters, import |
-| `src/features/editor/` | Asset editor: frontmatter form and Markdown body |
-| `src/features/chat/` | Chat, streaming, citations, OpenUI renderer |
-| `src/features/settings/` | Tokens (PAT), workspace settings |
-| `src/features/auth/` | Login |
-| `src/components/ui/` | shadcn/ui components. Do not edit them by hand without a reason. |
-| `src/lib/` | Shared utilities |
-| `src/i18n/` | Translation files. English is the source. |
+| Folder                   | Content                                                          |
+| ------------------------ | ---------------------------------------------------------------- |
+| `src/features/library/`  | Asset list, search, filters, import                              |
+| `src/features/editor/`   | Asset editor: frontmatter form and Markdown body                 |
+| `src/features/chat/`     | Chat, streaming, citations, OpenUI renderer                      |
+| `src/features/settings/` | Tokens (PAT), workspace settings                                 |
+| `src/features/auth/`     | Login                                                            |
+| `src/components/ui/`     | shadcn/ui components. Do not edit them by hand without a reason. |
+| `src/lib/`               | Shared utilities                                                 |
+| `src/i18n/`              | Translation files. English is the source.                        |
 
 ## Local rules
 
@@ -48,10 +48,10 @@ Tool versions are proposed. `docs/REPO_STRUCTURE.md` confirms them.
 
 ## Commands (planned)
 
-| Task | Command |
-|---|---|
-| Develop | `pnpm --filter @kinlore/web dev` |
-| Build | `pnpm --filter @kinlore/web build` |
-| Test | `pnpm --filter @kinlore/web test` |
-| End-to-end test | `pnpm --filter @kinlore/web e2e` |
-| Lint | `pnpm --filter @kinlore/web lint` |
+| Task            | Command                            |
+| --------------- | ---------------------------------- |
+| Develop         | `pnpm --filter @kinlore/web dev`   |
+| Build           | `pnpm --filter @kinlore/web build` |
+| Test            | `pnpm --filter @kinlore/web test`  |
+| End-to-end test | `pnpm --filter @kinlore/web e2e`   |
+| Lint            | `pnpm --filter @kinlore/web lint`  |

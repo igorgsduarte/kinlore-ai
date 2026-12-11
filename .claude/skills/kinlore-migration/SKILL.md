@@ -58,14 +58,14 @@ ALTER TABLE core.<table> ENABLE ROW LEVEL SECURITY;
 ALTER TABLE core.<table> FORCE ROW LEVEL SECURITY;
 
 CREATE POLICY <table>_workspace_isolation ON core.<table>
-  USING (workspace_id = current_setting('app.workspace_id', true)::uuid)
-  WITH CHECK (workspace_id = current_setting('app.workspace_id', true)::uuid);
+  USING (workspace_id = nullif(current_setting('app.workspace_id', true), '')::uuid)
+  WITH CHECK (workspace_id = nullif(current_setting('app.workspace_id', true), '')::uuid);
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON core.<table> TO app_user;
 ```
 
 `FORCE` is necessary because the table owner ignores RLS without it.
-The second argument `true` makes `current_setting` return NULL when the setting is missing. Then the policy matches no rows. This fails closed.
+The second argument `true` makes `current_setting` return NULL when the setting is missing. After a transaction with `set_config(..., true)`, the value is an empty string, so `nullif` turns it into NULL too. Then the policy matches no rows. This fails closed.
 
 ### Vector column and HNSW index
 
