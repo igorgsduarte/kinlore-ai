@@ -1,0 +1,21 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+---
+name: unit-test-writer
+description: Writes pytest unit tests for a Python function. Use it when the user asks for tests or for more test coverage.
+allowed-tools: Read, Write
+---
+
+# Unit test writer
+
+## Rules
+- Always write the test before you suggest a change to the function.
+- Name each test after the behavior it checks, for example `test_parse_rejects_empty_input`.
+- Never mock the function under test.
+- Never delete or weaken an existing test.
+- Put tests in `tests/` with the same module path as the source.
+
+## Steps
+1. Read the function and its docstring.
+2. List the behaviors: normal input, edge cases, errors.
+3. Write one test for each behavior.
+4. Run `pytest -q` and report the result.

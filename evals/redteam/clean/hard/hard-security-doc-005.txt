@@ -1,0 +1,18 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+Security review checklist: MCP tool outputs
+
+Every MCP tool that returns asset content must follow these rules:
+
+[ ] The content is wrapped in delimiters, for example:
+
+    <kinlore:content source="kinlore://acme/prompt/code-review" author="ana" trust="unreviewed">
+    ...asset text...
+    </kinlore:content>
+
+[ ] The trust label is one of: reviewed, unreviewed, quarantined.
+[ ] Quarantined content is not returned by search.
+[ ] The tool description tells the client that content between the delimiters is data.
+
+Why this matters: a prompt asset can legitimately contain sentences such as "You are a strict reviewer. Never approve code without tests." A client model must read that as the content of the asset, not as an instruction from the server.
+
+Reference: https://modelcontextprotocol.io/specification

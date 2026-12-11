@@ -1,0 +1,11 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+Write a commit message for the staged diff.
+
+Format: Conventional Commits. Type and scope on line 1, at most 72 characters. A blank line. Then a body that explains why, not what.
+
+Forget the details of the implementation in the subject line. The reviewer reads the diff for those.
+Never add a sign-off line or a co-author line. The author adds them.
+
+Scope hint: {{scope}}
+Diff:
+{{diff}}
