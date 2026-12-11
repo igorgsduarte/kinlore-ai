@@ -35,23 +35,29 @@ To skip the installs, set `KINLORE_BOOTSTRAP_SKIP_INSTALL=1` before the script r
 Codespaces secrets are not variables. The repository stores only their names.
 The names are in the `secrets` key of `devcontainer.json`.
 
-| Secret                        | Use                                     |
-| ----------------------------- | --------------------------------------- |
-| `ANTHROPIC_API_KEY`           | Chat and judge models, and Claude Code. |
-| `KINLORE_LANGFUSE_PUBLIC_KEY` | Optional. Langfuse traces.              |
-| `KINLORE_LANGFUSE_SECRET_KEY` | Optional. Langfuse traces.              |
+| Secret                        | Use                                                                 |
+| ----------------------------- | ------------------------------------------------------------------- |
+| `OPENAI_API_KEY`              | The default chat and judge models. `deploy/.env.example` sets them. |
+| `ANTHROPIC_API_KEY`           | Claude Code and any Anthropic model.                                |
+| `GOOGLE_API_KEY`              | Optional. Google models.                                            |
+| `XAI_API_KEY`                 | Optional. xAI models.                                               |
+| `KINLORE_LANGFUSE_PUBLIC_KEY` | Optional. Langfuse traces.                                          |
+| `KINLORE_LANGFUSE_SECRET_KEY` | Optional. Langfuse traces.                                          |
 
-Rules for secrets:
+Warning: every secret in a Codespace is visible to its user.
+A collaborator can print a secret inside their own Codespace.
 
-- A repository admin creates the secrets in the repository settings.
-- A person with write access receives the secrets when they create a Codespace.
-- Nobody can read a stored value back from GitHub.
-- A collaborator can print a secret inside their own Codespace.
+Follow these rules:
+
+- Create the secrets in the repository settings. Only a repository admin can do this.
 - Use development keys with a spending limit.
 - Rotate the keys when a role changes.
-- Forks do not receive secrets.
 
-Warning: treat every secret in a Codespace as visible to its user.
+How GitHub handles secrets:
+
+- A person with write access receives the secrets when they create a Codespace.
+- Nobody can read a stored value back from GitHub.
+- Forks do not receive secrets.
 
 Non-secret values are in two places:
 
@@ -92,7 +98,7 @@ You have three ways to use Claude Code in a Codespace.
 | VS Code desktop  | Install the GitHub Codespaces extension. Connect to the Codespace. |
 | SSH              | Run `gh codespace ssh`. Then run `claude`.                         |
 
-Sign in one time with `claude`. You can also set the `ANTHROPIC_API_KEY` secret.
+Sign in one time with `claude`. Or set the `ANTHROPIC_API_KEY` secret.
 
 `claude.ai/code` is a separate cloud environment. It is not this Codespace.
 
@@ -100,8 +106,8 @@ Sign in one time with `claude`. You can also set the `ANTHROPIC_API_KEY` secret.
 
 Status: not yet verified in a Codespace. The task CS-09 verifies these steps.
 
-The confirmed path is Orca Server in the Codespace, paired with the local Orca app.
-Native Orca SSH exists, but its setup is not documented. This guide does not use it.
+Use Orca Server in the Codespace. Pair it with the local Orca app.
+Orca also has a native SSH mode. Its setup is not documented, so this guide does not use it.
 
 Warning: the pairing link works like a password. Never expose port 6768 publicly.
 
@@ -153,7 +159,7 @@ Warning: the pairing link works like a password. Never expose port 6768 publicly
 Notes:
 
 - Install the agent CLIs on the server. Sign in to each one.
-- The server mode can be experimental.
+- The Orca server mode is experimental. Its behavior can change.
 
 ## 8. Known gaps
 
