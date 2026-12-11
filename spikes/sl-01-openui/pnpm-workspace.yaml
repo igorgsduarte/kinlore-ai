@@ -1,0 +1,6 @@
+# Standalone spike project. This file makes pnpm use this folder as its own root.
+# The spike does not change the dependencies of the main workspace.
+packages: []
+allowBuilds:
+  esbuild: true
+  "@openuidev/lang-core": false
