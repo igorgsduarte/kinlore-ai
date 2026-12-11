@@ -41,7 +41,7 @@ packages/config/   Shared tsconfig, ESLint and Prettier configuration.
 evals/retrieval/   Labeled queries for retrieval metrics (Recall@5, MRR).
 evals/redteam/     Prompt-injection payloads for the security evaluation.
 deploy/            compose.yaml, Caddyfile, .env.example, optional profiles (langfuse, ollama).
-docs/              Specifications. docs/adr/ contains Architecture Decision Records.
+docs/              Specifications. docs/adr/ contains ADRs. docs/plans/ contains work plans.
 scripts/           Seed data, demo and development utilities.
 graphify-out/      Knowledge graph of the repository. Commit graph.json only.
 ```
@@ -182,6 +182,20 @@ Permitted exceptions (the other 20%):
 - Git hooks rebuild the graph after commit, checkout, merge and rebase.
 - Commit `graphify-out/graph.json` only. Git ignores the other files in `graphify-out/`.
 - A large diff to `graph.json` is expected. Do not report it as a problem.
+
+### Plans
+
+Make a plan before you write code. The plan is a file in the repository.
+
+1. Write the plan before the first test or code change. Wait for the approval of the maintainer.
+2. Write the plan in English and in Simplified Technical English, about 80% (see [Writing rules](#9-writing-rules)).
+3. Save the plan as `docs/plans/YYYY-MM-DD-<short-title>.md`. Use `docs/plans/README.md` as the template.
+4. If the work is long or complex, divide it into small subtasks. One subtask takes 1 hour or less.
+5. Give each subtask an ID, a scope, a role and its dependencies.
+6. Put the subtasks in waves. A wave contains subtasks that can run in parallel. A wave starts when all its dependencies are done.
+7. After each wave, stop at a checkpoint. Report the result and wait for approval before the next wave.
+8. Record the blockers and the risks.
+9. When the plan changes, update the file. Record the status of each wave.
 
 ### Task workflow: tests first, separate roles
 

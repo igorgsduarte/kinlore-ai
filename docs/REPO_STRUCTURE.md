@@ -28,7 +28,7 @@ kinlore/
 │   ├── retrieval/      Labeled queries and corpus
 │   └── redteam/        Injection payloads and clean set
 ├── deploy/             compose.yaml, Caddyfile, .env.example
-├── docs/               Specifications and ADRs
+├── docs/               Specifications, ADRs and plans
 ├── scripts/            Seed and demo utilities
 ├── graphify-out/       Knowledge graph (commit graph.json only)
 ├── AGENTS.md           Rules for agents and contributors
