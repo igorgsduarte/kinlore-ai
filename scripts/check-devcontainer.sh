@@ -127,6 +127,16 @@ else
   report "8 deploy/.env is not tracked by git" 0 ""
 fi
 
+# 9. The sshd feature is present (gh codespace ssh needs it).
+if [ "$CONFIG_OK" = 1 ]; then
+  check "9 features include the sshd feature" '
+    need(isObj(c.features), "features is missing or not an object");
+    need(Object.keys(c.features).some((k) => /devcontainers\/features\/sshd/.test(k)), "sshd feature is missing (gh codespace ssh needs it)");
+  '
+else
+  report "9 features include the sshd feature" 1 "no valid configuration file to check"
+fi
+
 echo "----"
 echo "Summary: $pass_count passed, $fail_count failed"
 [ "$fail_count" -eq 0 ]
