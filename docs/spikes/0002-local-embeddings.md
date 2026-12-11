@@ -1,6 +1,6 @@
 # Spike 0002: local embedding model on CPU
 
-Status: **draft** (subtasks 02a and 02b of SL-02). Subtask 02c finishes this note.
+Status: **final** (subtasks 02a, 02b and 02c of SL-02).
 
 | Item        | Value                                                                    |
 | ----------- | ------------------------------------------------------------------------ |
@@ -9,6 +9,14 @@ Status: **draft** (subtasks 02a and 02b of SL-02). Subtask 02c finishes this not
 | Timebox     | 3 hours for SL-02. Subtask 02a: 1 hour.                                  |
 | Spike code  | `spikes/sl-02-embeddings/` (throwaway, not production code)              |
 | Raw results | `spikes/sl-02-embeddings/results/`                                       |
+
+## 0. Result
+
+| SL-02 acceptance criterion                  | Answer                                                                                                                                                                                                    | Section |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| 1. Load time, chunks per second, image size | Container: 13 s (warm) to 18 s (cold) from process start to the first vector. 1.0 to 2.0 chunks/s (inputs of 490 and 310 tokens). Image: +1.44 GB for the `local` extra and +1.13 GB for the model files. | 6.1, 7  |
+| 2. Confirm or replace the default model     | **Confirmed:** `intfloat/multilingual-e5-base`. No new ADR.                                                                                                                                               | 9.5     |
+| 3. Seed time for about 20 assets (< 2 min)  | 20 assets give 134 chunks. The mean model input is 153 tokens. Estimate: **48 to 90 s** without the model download. With the first download (43 s, does not count): 91 to 133 s.                          | 9.1–9.4 |
 
 ## 1. Summary of 02a
 
@@ -28,6 +36,14 @@ Status: **draft** (subtasks 02a and 02b of SL-02). Subtask 02c finishes this not
 4. **Load in the container:** 13 s from process start to the first vector (warm), 18 s cold. Faster than on Windows, because the import is faster.
 5. **Throughput in the container:** 1.9 to 2.0 chunks per second at about 310 tokens, 1.0 to 1.2 chunks per second at about 490 tokens. This is 15 to 30% lower than on the Windows host. Batch size again gives no gain.
 6. **Memory:** about 1.13 GB resident after the load. With a 1 GB container limit, batch size 32 on long chunks causes an OOM kill. Batch size 8 runs in 1 GB. See section 7.3.
+
+## 1c. Summary of 02c
+
+1. **Chunk count.** 20 assets of the SL-03 corpus give 134 chunks (6.7 for each asset). The mean model input is 153 tokens. No input is longer than 512 tokens. See section 9.1.
+2. **Seed time.** 48 to 90 s in a new seed process, with the container numbers of 02b. The target is less than 2 minutes. See section 9.2.
+3. **Download.** The first model download (about 43 s) does not count. It is an install step, and the `models` volume keeps the files. See section 9.3.
+4. **Process.** The seed runs as a new process (`kinlore-ai seed`, a one-shot compose service before `ai`). It loads the model itself. The estimate includes this load. See section 9.4.
+5. **Model.** Keep `intfloat/multilingual-e5-base`. See section 9.5.
 
 ## 2. Method
 
@@ -299,28 +315,141 @@ Proposals:
 
 ### For 02c (seed-time estimate and model decision)
 
-1. Count the chunks of the demo corpus and their mean input length. Expected: about 20 assets and 2 to 6 chunks for each asset, so 40 to 120 chunks.
-2. Seed time = process start + model load + (chunks ÷ chunks per second) + database writes. Target: less than 2 minutes (PRD AS4).
-3. First estimate with run 2 numbers. Start and load: about 16 s. Embedding:
+1. Done. Section 9 gives the chunk count, the seed estimate, the seed process and the model decision.
+2. Not measured: the throughput for short inputs (about 150 tokens). The estimate uses the 02b rates for longer inputs, so it is conservative.
+3. Not measured: the database writes. Section 9.2 uses an allowance of 2 to 5 s.
 
-   | Chunks | Inputs of about 310 tokens (2.4–2.9 chunks/s) | Inputs of about 490 tokens (1.25–1.4 chunks/s) |
-   | -----: | --------------------------------------------: | ---------------------------------------------: |
-   |     40 |                                       14–17 s |                                        28–32 s |
-   |    120 |                                       42–50 s |                                        85–96 s |
+## 9. Seed time (02c)
 
-   The worst case (120 long chunks) gives about 101 to 112 s before the database writes. The margin to 2 minutes is small. A short corpus can give more margin.
+### 9.1 Chunk count of the demo corpus
 
-4. **The container is slower (section 7.2).** Estimate again with the container numbers. Start and load: 13 to 18 s. Embedding:
+The SL-31 seed does not exist yet. The spike uses 20 assets from the SL-03 corpus in `evals/retrieval/corpus/` as a substitute.
 
-   | Chunks | Inputs of about 310 tokens (1.94–2.03 chunks/s) | Inputs of about 490 tokens (1.03–1.17 chunks/s) |
-   | -----: | ----------------------------------------------: | ----------------------------------------------: |
-   |     40 |                                         20–21 s |                                         34–39 s |
-   |    120 |                                         59–62 s |                                       103–117 s |
+Method:
 
-   The worst case (120 long chunks) gives about 116 to 135 s before the database writes. This can be more than 2 minutes. Count the real chunks and their input length. Shorter chunks (section 5, proposal 3) also help.
+1. Select 20 assets: 11 documents, 3 prompts, 3 skills and 3 agents. Languages: 11 EN, 5 PT-BR and 4 ES assets. The documents are short, middle and long files of each language. `count_chunks.py` lists the selection.
+2. Apply the chunker rules of `RAG_SPEC.md` section 3 with the default limits: 400 to 600 tokens, 15% overlap, code blocks and tables whole up to 1,200 tokens, and a merge of a final piece under 100 tokens.
+3. Apply the special rules of `RAG_SPEC.md` section 3.3 for prompts, skills and agents.
+4. Count the tokens with the e5 tokenizer. The script loads only `tokenizer.json`: no model, no torch.
+5. Count the model input like 02a and 02b: `passage: ` prefix, contextual header (section 3.2), chunk text and the special tokens.
+6. Do the same for the full corpus (53 assets) as a comparison.
 
-5. Batch size does not help on this CPU, on Windows or in the container. Do not expect a faster seed from a larger embedding batch size (the batch size setting in `RAG_SPEC.md` section 2) alone. Batch size 8 needs less memory (section 7.3).
-6. State if the seed runs in the running `apps/ai` service (model already loaded) or in a new process.
-7. State if the seed time includes the model download at first start (section 6.2): about 43 s for 1.13 GB on the 02a connection. PRD AS4 says only "seed time < 2 minutes".
-8. Confirm or replace the default model (SL-02 acceptance criterion 2). A replacement needs a new ADR that supersedes ADR-0008. The 02a and 02b numbers do not require a replacement if the corpus stays near 40 to 120 chunks of moderate length.
-9. Get a decision from the maintainer on the proposals in sections 5, 6.2, 6.3 and 7.3.
+Script: `spikes/sl-02-embeddings/count_chunks.py`. Run it from the repository root with `uv run spikes/sl-02-embeddings/count_chunks.py --out <file>`.
+Raw output: `spikes/sl-02-embeddings/results/chunks-02c.json`.
+
+The chunker in the script is a simplification. The real chunker (M-1 backlog) can give a slightly different count.
+
+| Item                                | 20 selected assets | Full SL-03 corpus (53 assets) |
+| ----------------------------------- | -----------------: | ----------------------------: |
+| Chunks                              |            **134** |                           437 |
+| Chunks for each asset               |                6.7 |                           8.2 |
+| Model input tokens, mean            |            **153** |                           141 |
+| Model input tokens, median          |                133 |                           123 |
+| Model input tokens, 90th percentile |                250 |                           238 |
+| Model input tokens, maximum         |                452 |                           452 |
+| Inputs longer than 512 tokens       |                  0 |                             0 |
+| Model input tokens, total           |             20,451 |                        61,766 |
+| Chunk text tokens, mean (no header) |                124 |                           113 |
+
+| Asset type | Assets | Chunks |
+| ---------- | -----: | -----: |
+| document   |     11 |     99 |
+| skill      |      3 |     20 |
+| agent      |      3 |      9 |
+| prompt     |      3 |      6 |
+
+Observations:
+
+1. The corpus has many short sections. Most sections are one chunk, far below the 600-token limit.
+2. The 02b plan expected 40 to 120 chunks. The real count is higher, but the chunks are 2 to 3 times shorter than the 02a and 02b test inputs.
+3. No section is longer than 450 tokens. A `KINLORE_CHUNK_TARGET_MAX` of 450 (section 5, proposal 3) gives the same 134 chunks. The finding of section 5 stays valid for longer documents.
+4. A seed of the full SL-03 corpus (437 chunks) does not fit in 2 minutes (section 9.2). Keep the seed near 20 assets.
+
+### 9.2 Seed-time estimate
+
+Seed time = process start and model load + embedding + database writes.
+The numbers are the container numbers of 02b (section 7): start and load 13 to 18 s, throughput 1.0 to 2.0 chunks/s.
+
+The 02b rates are for inputs of 310 and 490 tokens. In tokens, the container embeds 504 to 629 input tokens per second.
+A short input costs less than a long input. The token rate gives a realistic estimate. The chunk rate gives an upper bound.
+
+| Estimate                  | Start and load | Embedding of 134 chunks                             | Database writes |    Total |
+| ------------------------- | -------------: | --------------------------------------------------- | --------------: | -------: |
+| **Low**                   |           13 s | 33 s (20,451 tokens at 629 tokens/s)                |             2 s | **48 s** |
+| Realistic high            |           18 s | 41 s (20,451 tokens at 504 tokens/s)                |             5 s |     64 s |
+| **High** (conservative)   |           18 s | 67 s (2.0 chunks/s, the rate for 310-token inputs)  |             5 s | **90 s** |
+| Worst case (not probable) |           18 s | 134 s (1.0 chunks/s, the rate for 490-token inputs) |             5 s |    157 s |
+
+Result: **48 to 90 s. The seed meets the target of less than 2 minutes** with a margin of 30 s or more.
+The worst-case row applies only if all inputs have about 490 tokens. The demo corpus has a mean of 153 tokens and a maximum of 452.
+
+Other cases:
+
+| Case                                            | Estimate                                                               |
+| ----------------------------------------------- | ---------------------------------------------------------------------- |
+| 20 assets, with the first model download (43 s) | 91 to 133 s                                                            |
+| Full SL-03 corpus: 437 chunks, 61,766 tokens    | 113 to 146 s with the token rate. About 4 minutes with the chunk rate. |
+| One query after the load                        | About 87 ms                                                            |
+
+Limits of the estimate:
+
+1. The spike did not measure the database writes. 134 rows with 768-dimension vectors and an HNSW index are a small load. The allowance is 2 to 5 s.
+2. The estimate does not include an LLM injection judge. If the seed calls an LLM for each asset, add that time. The heuristic scan is fast.
+3. The numbers come from a WSL2 VM on an 8 GB laptop with low free RAM. A native Linux host is probably faster.
+
+### 9.3 First model download
+
+The first download (1.13 GB, about 43 s on the 02a connection) **does not count** toward the 2-minute target. Reasons:
+
+1. PRD AS4 asks if CPU-only embeddings are fast enough. The download time depends on the network, not on the CPU.
+2. The download occurs one time for each installation. The `models` volume keeps the files. SL-32 requires: "The second start does not download it again."
+3. Section 6.2 recommends an explicit download step before the seed and before `serve`. It is an install step, like the image pull (510 MB).
+
+With the download, the first start takes 91 to 133 s. On a slow network, it takes more than 2 minutes. Show the download progress in the log, so that the user sees the reason for the wait.
+
+### 9.4 Seed process
+
+The seed runs **as a new process**, not in the running `ai` service:
+
+1. SL-31 defines a command, `kinlore-ai seed`. `apps/ai/src/kinlore_ai/cli.py` already has this subcommand (not implemented yet).
+2. SL-32 starts `seed` as a compose service. SL-32 also requires: "Migrations and the seed run before the AI service accepts traffic." So `ai` cannot embed for the seed.
+
+Effect on the estimate:
+
+1. The seed process loads the model itself. The estimate in section 9.2 includes this load (13 to 18 s).
+2. After the seed, the `ai` service loads the model again (13 to 18 s more). This time is not part of the seed time. It adds to the time until the stack is ready.
+3. Embed in the seed process. Do not send the work to the worker through the outbox. Otherwise a third process loads the model, and the seed cannot report when the index is complete.
+4. Use embedding batch size 8 (section 7.3). The seed and `ai` do not run at the same time, so their memory use does not add up.
+
+### 9.5 Model decision
+
+**Keep `intfloat/multilingual-e5-base` as the default model.** ADR-0008 stays valid. No new ADR.
+
+| Check                         | Result                                                                                                           |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Seed time (PRD AS4)           | 48 to 90 s, less than 2 minutes                                                                                  |
+| Query latency                 | About 87 ms in the container. Small compared to the time of an LLM answer.                                       |
+| Load time                     | 13 to 18 s, one time for each process start                                                                      |
+| Inputs longer than 512 tokens | None in the demo corpus. Section 5 covers longer documents.                                                      |
+| Languages                     | EN, PT-BR and ES work. The language has no effect on the speed.                                                  |
+| Cost                          | Image +1.44 GB, model files 1.13 GB, 1.1 to 1.5 GB of memory. Acceptable with the volume delivery (section 6.2). |
+
+A smaller model, for example `intfloat/multilingual-e5-small` (384 dimensions), is faster and smaller. The seed target does not need it, and it can reduce the retrieval quality.
+The retrieval evaluation on the SL-03 data gives the final quality answer. If the quality is not sufficient, a new ADR can then supersede ADR-0008.
+
+## 10. Open decisions for the maintainer
+
+| #   | Decision                                                                                                                   | Section |
+| --- | -------------------------------------------------------------------------------------------------------------------------- | ------- |
+| 1   | Count `token_count` with the tokenizer of the active embedding model.                                                      | 5       |
+| 2   | Apply the chunk limit to the full model input (prefix, header and text).                                                   | 5       |
+| 3   | Set the default `KINLORE_CHUNK_TARGET_MAX` to 450. Then tune it with the retrieval evaluation.                             | 5       |
+| 4   | Log a warning when a model input is longer than the model limit.                                                           | 5       |
+| 5   | Deliver the model in the `models` volume with an explicit download step. Select the milestone for an image with the model. | 6.2     |
+| 6   | Fix the `models` volume permission in `apps/ai/Dockerfile` in the task for the local embedding provider.                   | 6.3     |
+| 7   | Use embedding batch size 8 as the default.                                                                                 | 7.3     |
+| 8   | If compose sets a memory limit for `ai`, use 1.5 GB or more (2 GB for a margin).                                           | 7.3     |
+| 9   | Confirm that the first model download does not count toward the 2-minute seed target.                                      | 9.3     |
+| 10  | Confirm that `kinlore-ai seed` embeds in its own process, not through the worker.                                          | 9.4     |
+| 11  | Keep the seed near 20 assets. The full SL-03 corpus does not fit in 2 minutes.                                             | 9.1     |
+| 12  | Decide if the seed calls the LLM injection judge. This estimate does not include that time.                                | 9.2     |
