@@ -162,3 +162,42 @@ GitHub Actions. One workflow `ci.yaml` with these jobs:
 5. `dco`: check the `Signed-off-by` line on each commit.
 
 Images go to GHCR on a tag `v*`.
+
+## 7. Local development
+
+Run the TypeScript and Python tools on the host. Run Postgres (and optionally Ollama) in Docker.
+This gives fast tests and file watching. A Dev Container comes in M0 (epic F0-6).
+
+### 7.1 First setup
+
+1. Install the prerequisites from `AGENTS.md` section 4.
+2. Copy `deploy/.env.example` to `deploy/.env`. Set the three `KINLORE_DB_*_PASSWORD` values, `KINLORE_ADMIN_PASSWORD` and `KINLORE_SESSION_SECRET`.
+3. Run `pnpm install`.
+4. Run `uv sync --directory apps/ai`.
+5. Run `docker compose -f deploy/compose.yaml up -d postgres migrate`.
+
+### 7.2 Test database
+
+The isolation tests and the database tests of `apps/ai` use a separate database, `kinlore_test`. They insert test rows.
+
+1. Create it one time: `docker compose -f deploy/compose.yaml exec postgres psql -U kinlore_owner -d kinlore -c "CREATE DATABASE kinlore_test OWNER kinlore_owner"`.
+2. Set `KINLORE_TEST_DATABASE_URL=postgresql://kinlore_owner:<password>@localhost:5432/kinlore_test`.
+3. Apply the migrations to it: `KINLORE_MIGRATION_DATABASE_URL=$KINLORE_TEST_DATABASE_URL pnpm db:migrate`.
+4. Run `pnpm --filter @kinlore/db test:isolation`.
+
+### 7.3 Daily loop
+
+| Task                    | Command                                                                |
+| ----------------------- | ---------------------------------------------------------------------- |
+| Web app with hot reload | `pnpm dev`                                                             |
+| AI service              | `uv run --directory apps/ai kinlore-ai serve`                          |
+| All TypeScript checks   | `pnpm format:check && pnpm lint && pnpm typecheck && pnpm test`        |
+| All Python checks       | In `apps/ai`: `uv run ruff check . && uv run pyright && uv run pytest` |
+| Update the graph        | `graphify update .`                                                    |
+| Full stack in Docker    | `docker compose -f deploy/compose.yaml up --build`                     |
+
+### 7.4 Docker notes
+
+- The build context is the repository root. `.dockerignore` keeps `node_modules`, `.venv`, caches and `.env` files out of the images. Without it, host `node_modules` breaks the Prisma image.
+- Node 25 and later do not include Corepack. Images install the pinned pnpm version with `npm install -g pnpm@<version>`.
+- On Windows, keep Docker Desktop on the WSL 2 engine.

@@ -31,6 +31,35 @@ Error example:
 }
 ```
 
+### 1.1 Authentication
+
+| Caller           | Credential                                            | Check                                                                                                              |
+| ---------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Web app          | Session cookie (`HttpOnly`, `Secure`, `SameSite=Lax`) | Signature and expiry. For `POST`, `PATCH`, `PUT` and `DELETE`, the `Origin` header must match the instance origin. |
+| MCP client       | `Authorization: Bearer kl_pat_…` (M-1), or OAuth (M0) | SHA-256 hash lookup, not revoked, not expired. The workspace comes from the token.                                 |
+| `apps/core` (M0) | gRPC metadata with `KINLORE_INTERNAL_TOKEN`           | Constant-time comparison. Only on the internal network.                                                            |
+
+The REST API does not accept PATs in M-1. A PAT is for MCP only.
+
+### 1.2 Status codes
+
+| Status | Problem type             | When                                                                                                       |
+| ------ | ------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| 400    | `bad-request`            | Malformed JSON, invalid cursor, invalid query parameter format                                             |
+| 401    | `unauthenticated`        | No session, expired session, invalid or revoked token. MCP adds `WWW-Authenticate: Bearer`.                |
+| 403    | `forbidden`              | Authenticated, but the role or the token scope does not allow the action (`SECURITY.md` section 7.1)       |
+| 404    | `not-found`              | The resource does not exist **or belongs to another workspace**. Never return 403 for another workspace.   |
+| 409    | `conflict`               | Slug already exists, draft changed since it was read (`If-Match` mismatch), publish of a quarantined draft |
+| 413    | `payload-too-large`      | Upload or draft content above the limit                                                                    |
+| 415    | `unsupported-media-type` | File type or fetched content type not allowed                                                              |
+| 422    | `validation`             | Schema or frontmatter errors. `errors[]` lists the field paths.                                            |
+| 429    | `rate-limited`           | Rate limit reached. `Retry-After` gives the seconds to wait.                                               |
+| 502    | `upstream-fetch-failed`  | URL import: the remote server failed, timed out or was blocked by the sandbox. `detail` gives the reason.  |
+| 503    | `dependency-unavailable` | Database, embedding model or LLM provider is not available                                                 |
+| 500    | `internal`               | Unexpected error. The response contains a `traceId`, never a stack trace.                                  |
+
+The `type` field is `https://kinlore.dev/problems/<problem type>`.
+
 ## 2. Endpoints
 
 The "M-1" column shows the endpoints that the M-1 slice builds in `apps/ai`. All endpoints move to `apps/core` in M0, except chat.

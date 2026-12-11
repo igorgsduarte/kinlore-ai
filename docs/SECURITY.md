@@ -101,6 +101,39 @@ Evaluation: `evals/redteam/` contains payload families (direct override, hidden 
 | MCP        | PAT                                                                                              | OAuth access token with audience `kinlore-mcp`, or PAT                                |
 | PAT format | `kl_pat_` + 32 random bytes (base62). Show it one time. Store the SHA-256 hash.                  | Same, with scopes and expiry                                                          |
 
+### 7.1 Authorization matrix
+
+Principals:
+
+- **M-1:** one `admin` session for the web app, and PATs for MCP. Both have full access to the one demo workspace, except the limits in the table.
+- **Target:** workspace roles `owner`, `admin`, `editor`, `viewer`. `reviewer` is a permission that an `owner` or an `admin` gives to a member. A PAT or an OAuth token acts for its user, limited by its scopes `assets:read` and `drafts:write`.
+
+Legend: ✅ allowed, ❌ denied, 🔒 own items only, R needs the `reviewer` permission.
+
+| Action                                     | Owner | Admin | Editor | Viewer | Token `assets:read` | Token `drafts:write` | M-1 admin | M-1 PAT |
+| ------------------------------------------ | ----- | ----- | ------ | ------ | ------------------- | -------------------- | --------- | ------- |
+| Read published assets, search, MCP prompts | ✅    | ✅    | ✅     | ✅     | ✅                  | ✅                   | ✅        | ✅      |
+| Use the chat                               | ✅    | ✅    | ✅     | ✅     | ❌                  | ❌                   | ✅        | ❌      |
+| Create and edit drafts, import             | ✅    | ✅    | ✅     | ❌     | ❌                  | ✅                   | ✅        | ✅      |
+| Publish a prompt or a document             | ✅    | ✅    | ✅     | ❌     | ❌                  | ❌                   | ✅        | ❌      |
+| Publish a skill or an agent                | R     | R     | R      | ❌     | ❌                  | ❌                   | ✅        | ❌      |
+| Approve or reject a review                 | R     | R     | R      | ❌     | ❌                  | ❌                   | n/a       | ❌      |
+| Release content from quarantine            | R     | R     | ❌     | ❌     | ❌                  | ❌                   | ❌        | ❌      |
+| Delete an asset                            | ✅    | ✅    | 🔒     | ❌     | ❌                  | ❌                   | ✅        | ❌      |
+| Create and revoke own tokens               | ✅    | ✅    | ✅     | ✅     | ❌                  | ❌                   | ✅        | ❌      |
+| Revoke tokens of other members             | ✅    | ✅    | ❌     | ❌     | ❌                  | ❌                   | n/a       | ❌      |
+| Invite members, change roles               | ✅    | ✅    | ❌     | ❌     | ❌                  | ❌                   | n/a       | ❌      |
+| Manage provider keys                       | ✅    | ✅    | ❌     | ❌     | ❌                  | ❌                   | env only  | ❌      |
+| Read the audit log                         | ✅    | ✅    | ❌     | ❌     | ❌                  | ❌                   | n/a       | ❌      |
+| Delete the workspace, transfer ownership   | ✅    | ❌    | ❌     | ❌     | ❌                  | ❌                   | n/a       | ❌      |
+
+Rules:
+
+1. A person cannot approve a review of their own change.
+2. In M-1, quarantined content cannot be released. A person deletes it or imports a corrected source. The release flow comes in MVP-demo (X8).
+3. A token never gets more rights than its user. When the role of a user changes, the rights of the token change at the next request.
+4. Deny is the default. An action that is not in this table is denied.
+
 ## 8. Secrets
 
 1. Read secrets from environment variables only. `deploy/.env.example` lists them without values.

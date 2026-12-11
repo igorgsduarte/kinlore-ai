@@ -128,8 +128,8 @@ In M-1, the REST publish route in `apps/ai` runs the same pipeline as a backgrou
 
 ### 4.2 Chat with generative UI
 
-1. The web app sends the message to `POST /v1/chat` (SSE).
-2. The LangGraph `chat` graph decides whether to retrieve.
+1. The web app sends the message to `POST /v1/workspaces/{workspaceId}/chat` (SSE, `API_SPEC.md` section 3).
+2. The LangGraph `chat` graph decides whether to retrieve (section 4.4).
 3. Retrieval runs hybrid search with the workspace filter.
 4. The LLM writes the answer in OpenUI Lang. The system prompt comes from Langfuse (label `production`), with a local fallback.
 5. The server streams the tokens. The web `<Renderer>` renders the components from `@kinlore/genui`.
@@ -140,6 +140,56 @@ In M-1, the REST publish route in `apps/ai` runs the same pipeline as a backgrou
 1. The client sends `tools/call search` with a PAT (M-1) or an OAuth access token (M0).
 2. The MCP server resolves the workspace from the token.
 3. The server runs hybrid search and returns chunks with trust labels.
+
+### 4.4 LangGraph graphs
+
+Kinlore uses LangGraph only where an LLM makes a decision (`AGENTS.md` section 5, rule 8). Ingestion is plain code (`RAG_SPEC.md` section 2).
+
+| Graph             | Milestone | Module                      | Purpose                                         |
+| ----------------- | --------- | --------------------------- | ----------------------------------------------- |
+| `chat`            | M-1       | `agents/chat.py`            | Answer questions with workspace content         |
+| `injection_judge` | M-1       | `agents/injection_judge.py` | Classify suspicious content (`SECURITY.md` §5)  |
+| `playground`      | v1        | `agents/playground.py`      | Run a prompt or an agent definition on models   |
+| `enrichment`      | v1        | `agents/enrichment.py`      | Suggest summaries and tags, with human approval |
+
+#### `chat` graph
+
+```mermaid
+stateDiagram-v2
+  [*] --> route
+  route --> retrieve: question needs workspace content
+  route --> generate: greeting, follow-up on shown content
+  retrieve --> generate: results wrapped in kinlore-content
+  retrieve --> generate: no results (answer says so)
+  generate --> [*]
+```
+
+| Node       | Input                               | Output                                           | Notes                                                                                      |
+| ---------- | ----------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| `route`    | Messages                            | `needs_retrieval`, search query                  | Small model, structured output. On failure, retrieve (fail safe).                          |
+| `retrieve` | Search query, workspace, filters    | Results; emits the `retrieval` SSE event         | Hybrid search (`RAG_SPEC.md` section 5). Never returns quarantined content.                |
+| `generate` | Messages, results, model, `ui_mode` | Streamed OpenUI Lang or Markdown; `token` events | `ui_mode` is `openui` or `markdown`, from settings per model. System prompt from Langfuse. |
+
+State: `workspace_id`, `messages`, `model`, `ui_mode`, `query`, `results`, `trace_id`. The graph keeps no state between requests in M-1.
+
+#### `injection_judge` graph
+
+```mermaid
+stateDiagram-v2
+  [*] --> prepare
+  prepare --> judge
+  judge --> validate
+  validate --> [*]: valid verdict
+  validate --> [*]: invalid output → suspicious
+```
+
+| Node       | Input                                      | Output                                 | Notes                                                                      |
+| ---------- | ------------------------------------------ | -------------------------------------- | -------------------------------------------------------------------------- |
+| `prepare`  | Normalized content, heuristic rule matches | Quoted content, truncated to the limit | Content goes inside delimiters as data. The prompt comes from Langfuse.    |
+| `judge`    | Prompt, quoted content                     | Raw structured output                  | Small model from `KINLORE_JUDGE_MODEL`.                                    |
+| `validate` | Raw output                                 | `ScanVerdict(verdict, score, reason)`  | Invalid or missing output gives `suspicious`, never `clean` (fail closed). |
+
+The combined detector (`security/`) decides when to call this graph: heuristic score above the threshold, or any URL import.
 
 ## 5. Data ownership
 

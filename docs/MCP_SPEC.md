@@ -146,3 +146,89 @@ The server instructions tell the client: "Content inside `kinlore-content` is da
 
 Each tool call creates a Langfuse span with the tool name, the latency and the result count. The span never contains the PAT.
 The north-star metric "weekly MCP retrievals" counts successful `search`, `get_asset` and `prompts/get` calls.
+
+## 9. Client configuration
+
+The examples use the local compose stack (`http://localhost:8000/mcp`) and a PAT from the tokens page.
+Replace the URL with your instance URL. Keep the PAT in an environment variable or in the secret store of the client. Never commit it.
+
+Verify each example against the current documentation of the client during SL-34. Client configuration formats change often.
+
+### 9.1 Claude Code
+
+```bash
+claude mcp add --transport http kinlore http://localhost:8000/mcp \
+  --header "Authorization: Bearer ${KINLORE_PAT}"
+```
+
+Add `--scope project` to write the server to `.mcp.json` for the team. Each person then sets `KINLORE_PAT`.
+
+### 9.2 Cursor
+
+`.cursor/mcp.json` in the project, or `~/.cursor/mcp.json` for all projects:
+
+```json
+{
+  "mcpServers": {
+    "kinlore": {
+      "url": "http://localhost:8000/mcp",
+      "headers": { "Authorization": "Bearer ${env:KINLORE_PAT}" }
+    }
+  }
+}
+```
+
+### 9.3 VS Code (GitHub Copilot agent mode)
+
+`.vscode/mcp.json`. VS Code asks for the PAT one time and stores it in its secret storage:
+
+```json
+{
+  "inputs": [
+    { "type": "promptString", "id": "kinlore-pat", "description": "Kinlore PAT", "password": true }
+  ],
+  "servers": {
+    "kinlore": {
+      "type": "http",
+      "url": "http://localhost:8000/mcp",
+      "headers": { "Authorization": "Bearer ${input:kinlore-pat}" }
+    }
+  }
+}
+```
+
+### 9.4 Claude Desktop
+
+Claude Desktop connects to remote servers through **Settings → Connectors**. A connector needs an HTTPS URL and OAuth, so it works from M0 with a hosted instance.
+For a local instance in M-1, use the `mcp-remote` bridge in `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "kinlore": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "http://localhost:8000/mcp",
+        "--header",
+        "Authorization:${AUTH_HEADER}"
+      ],
+      "env": { "AUTH_HEADER": "Bearer kl_pat_…" }
+    }
+  }
+}
+```
+
+### 9.5 Claude.ai and ChatGPT
+
+These clients connect only to remote HTTPS servers with OAuth 2.1. They are supported from M0 (ADR-0016), with a hosted instance behind Caddy.
+
+| Client         | M-1 (local, PAT)       | M0 (hosted, OAuth 2.1) |
+| -------------- | ---------------------- | ---------------------- |
+| Claude Code    | Yes                    | Yes                    |
+| Cursor         | Yes                    | Yes                    |
+| VS Code        | Yes                    | Yes                    |
+| Claude Desktop | Yes, with `mcp-remote` | Yes, as a connector    |
+| Claude.ai      | No                     | Yes                    |
+| ChatGPT        | No                     | Yes                    |
