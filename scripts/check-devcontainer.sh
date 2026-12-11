@@ -96,10 +96,11 @@ if [ "$CONFIG_OK" = 1 ]; then
   '
 
   # 5. secrets.
-  check "5 secrets names are KINLORE_* or ANTHROPIC_API_KEY and have a description" '
+  check "5 secrets names are KINLORE_* or a provider API key and have a description" '
     need(isObj(c.secrets), "secrets is missing or not an object");
+    const allowed = ["ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GOOGLE_API_KEY", "XAI_API_KEY"];
     for (const [k, v] of Object.entries(c.secrets)) {
-      need(k.startsWith("KINLORE_") || k === "ANTHROPIC_API_KEY", "secret name not allowed: " + k);
+      need(k.startsWith("KINLORE_") || allowed.includes(k), "secret name not allowed: " + k);
       need(isObj(v) && typeof v.description === "string" && v.description.trim() !== "", "secret has no description: " + k);
     }
   '
@@ -135,6 +136,16 @@ if [ "$CONFIG_OK" = 1 ]; then
   '
 else
   report "9 features include the sshd feature" 1 "no valid configuration file to check"
+fi
+
+# 10. The OpenAI key secret exists (deploy/.env.example defaults to an OpenAI chat model).
+if [ "$CONFIG_OK" = 1 ]; then
+  check "10 secrets include OPENAI_API_KEY (default chat model is OpenAI)" '
+    need(isObj(c.secrets), "secrets is missing or not an object");
+    need(Object.keys(c.secrets).includes("OPENAI_API_KEY"), "secret OPENAI_API_KEY is missing (the default chat model in deploy/.env.example is an OpenAI model)");
+  '
+else
+  report "10 secrets include OPENAI_API_KEY (default chat model is OpenAI)" 1 "no valid configuration file to check"
 fi
 
 echo "----"
