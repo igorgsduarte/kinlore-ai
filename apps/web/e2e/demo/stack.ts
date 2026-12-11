@@ -23,9 +23,9 @@ export const FIXTURES_DIR_ENV = "KINLORE_E2E_FIXTURES_DIR";
 /** The compose project of the test stack. It is not the project of a development stack ("kinlore"). */
 export const COMPOSE_PROJECT = "kinlore-e2e";
 
-// In M-1 the ai service serves the static web build (docs/ARCHITECTURE.md section 6).
 // deploy/compose.yaml publishes the ai service on 127.0.0.1:8000.
-// deploy/compose.yaml has no web service yet. SL-32 adds the web build to the stack.
+// In phase A of M-1 the stack (SL-32) serves the REST API and /mcp only.
+// In phase B the ai service also serves the static web build (SL-27, docs/ARCHITECTURE.md section 6).
 const DEFAULT_BASE_URL = "http://localhost:8000";
 
 export function baseUrl(): string {
