@@ -14,6 +14,12 @@ export const ENV_FILE_ENV = "KINLORE_E2E_ENV_FILE";
 export const ADMIN_EMAIL_ENV = "KINLORE_E2E_ADMIN_EMAIL";
 export const ADMIN_PASSWORD_ENV = "KINLORE_E2E_ADMIN_PASSWORD";
 
+/**
+ * Absolute host path of the fixture folder (fixtures/). compose.e2e.yaml mounts it into the ai service.
+ * global-setup.ts sets it. Set it yourself when you start the stack without global-setup.ts.
+ */
+export const FIXTURES_DIR_ENV = "KINLORE_E2E_FIXTURES_DIR";
+
 /** The compose project of the test stack. It is not the project of a development stack ("kinlore"). */
 export const COMPOSE_PROJECT = "kinlore-e2e";
 

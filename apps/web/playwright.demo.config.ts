@@ -6,6 +6,8 @@ import { baseUrl } from "./e2e/demo/stack";
 // Run it with `pnpm --filter @kinlore/web e2e:demo`. See e2e/demo/stack.ts for the environment variables.
 export default defineConfig({
   testDir: "e2e/demo",
+  // The *.test.ts files in e2e/demo are Vitest tests (for example the fixture check).
+  testMatch: "**/*.spec.ts",
   grep: /@demo/,
   globalSetup: "./e2e/demo/global-setup.ts",
   // The demo steps share the state of one stack. Run them in order.
