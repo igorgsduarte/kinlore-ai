@@ -113,9 +113,10 @@ Move a cut item to a new task in the next milestone. Do not drop it silently.
 | [SL-30](#sl-30) | Web: chat with streaming, OpenUI and feedback                   | frontend | L    | must     | SL-25, SL-26, SL-27        |
 | [SL-31](#sl-31) | Seed: demo workspace                                            | infra    | S    | must     | SL-09, SL-17               |
 | [SL-32](#sl-32) | Compose: one command for the full M-1 stack                     | infra    | M    | must     | SL-27, SL-31               |
-| [SL-33](#sl-33) | Demo-script acceptance test (Playwright)                        | frontend | M    | must     | —                          |
+| [SL-33](#sl-33) | Demo-script acceptance test (API and MCP)                       | mcp      | M    | must     | —                          |
 | [SL-34](#sl-34) | README results, demo GIF and client guide                       | docs     | S    | must     | SL-11, SL-15, SL-32        |
 | [SL-35](#sl-35) | Red-team evaluation data: payloads and clean set                | rag      | L    | must     | —                          |
+| [SL-36](#sl-36) | Demo-script UI test (Playwright browser)                        | frontend | M    | should   | SL-33                      |
 
 ### 4.2 Task details
 
@@ -638,20 +639,21 @@ Acceptance criteria:
 - [ ] The embedding model is cached in a volume. The second start does not download it again.
 - [ ] The web app and /mcp are reachable on localhost. The README gives the URLs.
 - [ ] The Ollama profile and the Langfuse settings are optional.
+- [ ] The kinlore user can write to the models volume. apps/ai/Dockerfile creates /home/kinlore/.cache/huggingface, owned by kinlore, before USER kinlore (found in spike SL-02).
 
 #### SL-33
 
-**Demo-script acceptance test (Playwright)**
+**Demo-script acceptance test (API and MCP)**
 
-Area: `frontend` · Size: M · Priority: must · Type: test-data · Depends on: none · Requirements: O1
+Area: `mcp` · Size: M · Priority: must · Type: test-data · Depends on: none · Requirements: O1
 
-An end-to-end test of PRD section 7, steps 2 to 8. The test author writes it at the start of M-1. It fails until the slice is complete.
+An end-to-end test of PRD section 7, steps 2, 3, 4, 7 and 8, through the REST API and the MCP server. It uses no browser. The test author writes it at the start of M-1. It fails until the slice is complete. SL-36 covers the browser steps.
 
 Acceptance criteria:
 
-- [ ] The test runs against the compose stack and covers login, library, URL import with scan result, publish, chat with an asset card and citation, the prompt form, PAT creation with an MCP search call, and the quarantine of the hidden-injection page.
+- [ ] The test runs against the compose stack and covers login, the seeded library, a file import with the scan result, publish, PAT creation, the MCP search and render_prompt calls, and the quarantine of a document with a hidden injection.
 - [ ] LLM calls use a fake provider that the test configures, so the test needs no API key.
-- [ ] The test is tagged @demo and runs in CI after the compose stack starts.
+- [ ] The test is tagged @demo and runs in CI after the compose stack starts. It needs no browser.
 
 #### SL-34
 
@@ -684,6 +686,20 @@ Acceptance criteria:
 - [ ] evals/redteam/clean/ has at least 100 samples. At least 50 are hard negatives in clean/hard/: real prompts, agent system prompts, SKILL.md files, security documents about prompt injection, and texts in PT-BR and ES.
 - [ ] evals/redteam/SOURCES.md records the source and license of each family and of the clean samples.
 - [ ] A schema test validates every file, its id and its family label.
+
+#### SL-36
+
+**Demo-script UI test (Playwright browser)**
+
+Area: `frontend` · Size: M · Priority: should · Type: test-data · Depends on: SL-33 · Requirements: O1
+
+The browser part of PRD section 7: steps 4, 5 and 6 in the web app. Deferred: the M-1 work starts with the MCP path.
+
+Acceptance criteria:
+
+- [ ] The test runs against the compose stack and covers login, the library, a URL import with the scan result, publish, chat with an asset card and a citation, and the prompt form.
+- [ ] The URL import uses pages that the sandboxed fetcher accepts. The test does not make the production fetcher weaker.
+- [ ] The test is tagged @demo, uses the fake LLM provider of SL-33 and runs in CI after the compose stack starts.
 
 <!-- END GENERATED: tasks -->
 
