@@ -1,0 +1,31 @@
+# Override for the @demo end-to-end test. global-setup.ts adds it after deploy/compose.yaml.
+# The test stack uses its own compose project (kinlore-e2e). It does not touch a development stack.
+#
+# - The test configuration comes from a generated env file (KINLORE_E2E_ENV_FILE), not from deploy/.env.
+# - Postgres does not publish a host port. A development database on port 5432 can continue to run.
+# - All LLM calls go to the fake LLM provider. The fixture folder is mounted read-only. See FAKE_LLM.md.
+#   The stack has no LLM API key. The provider keys are set to empty values.
+# - Embeddings stay real (local model). See FAKE_LLM.md section "Embeddings".
+#
+# When a later task adds a service that calls an LLM (for example a "seed" service), give it the same
+# environment and the same fixture volume.
+services:
+  postgres:
+    ports: !reset []
+
+  ai:
+    env_file: !override
+      - ${KINLORE_E2E_ENV_FILE:?set by apps/web/e2e/demo/global-setup.ts}
+    environment:
+      KINLORE_ENV: test
+      KINLORE_LLM_PROVIDER: fake
+      KINLORE_LLM_FAKE_FIXTURES: /opt/kinlore/e2e-fixtures/llm-fixtures.json
+      KINLORE_CHAT_MODEL: fake:demo-chat
+      KINLORE_CHAT_MODELS: fake:demo-chat
+      KINLORE_JUDGE_MODEL: fake:demo-judge
+      OPENAI_API_KEY: ""
+      ANTHROPIC_API_KEY: ""
+      GOOGLE_API_KEY: ""
+      XAI_API_KEY: ""
+    volumes:
+      - ${KINLORE_E2E_FIXTURES_DIR:?set by apps/web/e2e/demo/global-setup.ts}:/opt/kinlore/e2e-fixtures:ro

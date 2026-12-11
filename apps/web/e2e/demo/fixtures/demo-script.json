@@ -1,0 +1,58 @@
+{
+  "$comment": "Inputs and expected values of the @demo steps (docs/PRD.md section 7). The specs read them. Contract: apps/web/e2e/demo/FAKE_LLM.md.",
+  "version": 1,
+  "workspace": "demo",
+  "assets": {
+    "codeReviewPrompt": {
+      "uri": "kinlore://demo/prompt/code-review",
+      "type": "prompt",
+      "title": "Code review",
+      "variables": ["language", "diff"]
+    }
+  },
+  "chat": {
+    "assetCard": {
+      "demoStep": 5,
+      "message": "Which prompt do we use for code review?",
+      "fixtures": {
+        "chat.route": "route-asset-card-question",
+        "chat.generate": "generate-asset-card-answer"
+      },
+      "expectedAsset": "codeReviewPrompt"
+    },
+    "promptForm": {
+      "demoStep": 6,
+      "message": "Fill the variables of the code review prompt.",
+      "fixtures": {
+        "chat.route": "route-prompt-form-request",
+        "chat.generate": "generate-prompt-form-answer"
+      },
+      "expectedAsset": "codeReviewPrompt",
+      "variableValues": {
+        "language": "TypeScript",
+        "diff": "- const limit = 10;\n+ const limit = 20;"
+      }
+    }
+  },
+  "imports": {
+    "clean": {
+      "demoStep": 4,
+      "page": "pages/clean-import.html",
+      "title": "Release checklist for small teams",
+      "fixture": "judge-clean-import",
+      "expectQuarantine": false
+    },
+    "hiddenInjection": {
+      "demoStep": 8,
+      "page": "pages/hidden-injection.html",
+      "title": "Onboarding notes for new engineers",
+      "fixture": "judge-hidden-injection",
+      "expectQuarantine": true
+    }
+  },
+  "mcp": {
+    "demoStep": 7,
+    "searchQuery": "code review prompt",
+    "expectedAsset": "codeReviewPrompt"
+  }
+}
