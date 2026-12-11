@@ -1,0 +1,12 @@
+# Override for the @demo end-to-end test. global-setup.ts adds it after deploy/compose.yaml.
+# The test stack uses its own compose project (kinlore-e2e). It does not touch a development stack.
+#
+# - The test configuration comes from a generated env file (KINLORE_E2E_ENV_FILE), not from deploy/.env.
+# - Postgres does not publish a host port. A development database on port 5432 can continue to run.
+services:
+  postgres:
+    ports: !reset []
+
+  ai:
+    env_file: !override
+      - ${KINLORE_E2E_ENV_FILE:?set by apps/web/e2e/demo/global-setup.ts}
