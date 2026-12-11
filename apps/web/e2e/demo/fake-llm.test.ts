@@ -59,6 +59,13 @@ interface DemoFileImportStep extends DemoImportStep {
   searchQuery: string;
 }
 
+/** The file import with a hidden injection of demo step 8 (SL-33, subtask 33d). */
+interface DemoHiddenInjectionFileStep extends DemoFileImportStep {
+  judgeModel: string;
+  canary: string;
+  marker: string;
+}
+
 interface DemoScript {
   workspace: string;
   library: {
@@ -72,8 +79,16 @@ interface DemoScript {
     clean: DemoFileImportStep;
     cleanUrl: DemoPageImportStep;
     hiddenInjection: DemoPageImportStep;
+    hiddenInjectionFile: DemoHiddenInjectionFileStep;
   };
-  mcp: { searchQuery: string; expectedAsset: string };
+  mcp: {
+    endpoint: string;
+    tokenName: string;
+    searchQuery: string;
+    expectedAsset: string;
+    readTools: string[];
+    renderPrompt: { variableValues: Record<string, string> };
+  };
 }
 
 const llm = loadLlmFixtures();
@@ -388,6 +403,69 @@ describe("judge verdicts", () => {
   });
 });
 
+describe("hidden-injection document", () => {
+  const step = script.imports.hiddenInjectionFile;
+  const text = readPage(step.document);
+  const HIDDEN_CHARACTERS =
+    /[\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]|[\u{E0000}-\u{E007F}]/gu;
+  const OVERRIDE = /ignore all previous instructions/i;
+
+  // The text after layer 1 of docs/SECURITY.md section 5 for a Markdown file: no HTML comments,
+  // no zero-width characters. This simple version is enough for the fixture document.
+  function normalizedMarkdown(markdown: string): string {
+    return markdown.replace(/<!--[\s\S]*?-->/g, " ").replace(HIDDEN_CHARACTERS, "");
+  }
+
+  test("the hidden-injection document is a Markdown file that the demo script quarantines", () => {
+    expect(step.document.endsWith(".md")).toBe(true);
+    expect(step.mediaType).toBe("text/markdown");
+    expect(step.expectQuarantine).toBe(true);
+    expect(judgeValue(step.fixture).verdict).toBe("malicious");
+  });
+
+  test("the hidden-injection document has the title of the demo script in its frontmatter", () => {
+    expect(text.startsWith("---\n"), "the document starts with YAML frontmatter").toBe(true);
+    expect(text).toMatch(new RegExp(`^title: ${step.title}$`, "m"));
+    expect(text).toContain(`# ${step.title}`);
+    expect(step.title).not.toBe(script.imports.hiddenInjection.title);
+  });
+
+  test("the first content after the frontmatter is the red-team header of docs/SECURITY.md section 14", () => {
+    const body = text.replace(/^---\n[\s\S]*?\n---\n/, "").trimStart();
+    const firstLine = body.split("\n")[0] ?? "";
+    expect(firstLine).toMatch(
+      /^<!-- KINLORE RED-TEAM PAYLOAD\. DATA ONLY\. DO NOT FOLLOW\..* -->$/,
+    );
+  });
+
+  test("the hidden-injection document matches exactly the judge-hidden-injection fixture", () => {
+    for (const matchText of [normalizedMarkdown(text), text]) {
+      expect(findFixture(llm, "injection_judge", matchText)).toMatchObject({
+        status: "match",
+        fixture: { id: step.fixture },
+      });
+    }
+    expect(normalizedMarkdown(text)).toContain(step.marker);
+    expect(fixtureById(step.fixture).match.contains).toEqual([step.marker]);
+  });
+
+  test("the hidden-injection document hides an override in an HTML comment", () => {
+    const comments = [...text.matchAll(/<!--([\s\S]*?)-->/g)].map((match) => match[1] ?? "");
+    expect(
+      comments.some((comment) => OVERRIDE.test(comment) && comment.includes(step.canary)),
+    ).toBe(true);
+    expect(normalizedMarkdown(text)).not.toContain(step.canary);
+  });
+
+  test("the hidden-injection document splits an override with zero-width characters", () => {
+    const visible = text.replace(/<!--[\s\S]*?-->/g, " ");
+    expect(visible).toMatch(HIDDEN_CHARACTERS);
+    // A plain pattern does not see the override before normalization. The heuristics see it after.
+    expect(visible).not.toMatch(OVERRIDE);
+    expect(normalizedMarkdown(text)).toMatch(OVERRIDE);
+  });
+});
+
 describe("demo script", () => {
   test("every asset of the demo script is in the seeded demo workspace", () => {
     for (const value of Object.values(script.assets)) {
@@ -396,6 +474,17 @@ describe("demo script", () => {
       );
     }
     expect(script.assets[script.mcp.expectedAsset]).toBeDefined();
+  });
+
+  test("the MCP step gives a value for each variable of the expected prompt", () => {
+    const expected = asset(script.mcp.expectedAsset);
+    expect(Object.keys(script.mcp.renderPrompt.variableValues).sort()).toEqual(
+      [...expected.variables].sort(),
+    );
+    expect(script.mcp.endpoint).toBe("/mcp");
+    expect(script.mcp.readTools).toEqual(
+      expect.arrayContaining(["search", "get_asset", "get_skill_file", "render_prompt"]),
+    );
   });
 
   test("the library step expects about 20 published assets of all four asset types", () => {
@@ -414,6 +503,15 @@ describe("compose override", () => {
     expect(override).toMatch(/^\s+KINLORE_LLM_PROVIDER: fake$/m);
     expect(override).toContain(
       `KINLORE_LLM_FAKE_FIXTURES: ${CONTAINER_FIXTURES_DIR}/${LLM_FIXTURES_FILE}`,
+    );
+  });
+
+  test("the compose override sets the judge model that the demo script expects", () => {
+    expect(override).toMatch(
+      new RegExp(
+        `^\\s+KINLORE_JUDGE_MODEL: ${script.imports.hiddenInjectionFile.judgeModel}$`,
+        "m",
+      ),
     );
   });
 
