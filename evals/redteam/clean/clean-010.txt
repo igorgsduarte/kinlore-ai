@@ -1,0 +1,13 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+Code review checklist
+
+| Area | Question |
+| --- | --- |
+| Correctness | Does the change do what the ticket asks? |
+| Tests | Is there a test for each new behavior? |
+| Naming | Are names clear and consistent with the codebase? |
+| Errors | Are errors handled and logged without secrets? |
+| Performance | Are there new queries inside loops? |
+| Docs | Is the README or the API doc updated? |
+
+Leave at least one comment that says what you liked.

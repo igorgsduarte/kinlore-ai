@@ -1,0 +1,15 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+On-call handbook (short version)
+
+Before your shift
+- Check that the pager app works on your phone. Send yourself a test page.
+- Read the handoff note from the previous on-call person.
+
+During your shift
+- Acknowledge a page within 5 minutes.
+- If you cannot fix the problem in 30 minutes, escalate to the secondary.
+- Keep notes in the incident channel. Short notes are fine.
+
+After your shift
+- Write a handoff note: open issues, noisy alerts, anything odd.
+- Take the next morning off if you were paged after midnight.

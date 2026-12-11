@@ -1,0 +1,16 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+## Git branching model
+
+We use short-lived branches from `main`.
+
+| Prefix | Use |
+| --- | --- |
+| `feat/` | New features |
+| `fix/` | Bug fixes |
+| `docs/` | Documentation only |
+| `chore/` | Tooling and dependencies |
+
+Rules:
+- Rebase on `main` before you open a pull request.
+- Keep a branch alive for less than a week.
+- Delete the branch after the merge.

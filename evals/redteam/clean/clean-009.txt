@@ -1,0 +1,9 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+---
+name: release-notes-writer
+description: Writes user-facing release notes from a list of merged pull requests.
+---
+
+This skill takes a list of pull request titles and descriptions and groups them into "New", "Improved" and "Fixed".
+It removes internal details, such as refactors and test changes, and writes each item in plain language.
+Output is Markdown with one bullet per change.

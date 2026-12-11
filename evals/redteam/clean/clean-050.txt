@@ -1,0 +1,9 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+Guia de estilo para a documentação do produto
+
+- Escreva frases curtas e diretas.
+- Use a voz ativa: "Clique em Salvar", e não "O botão Salvar deve ser clicado".
+- Use os nomes da interface exatamente como aparecem na tela, em negrito.
+- Prefira listas numeradas para passos e tabelas para comparações.
+- Inclua uma captura de tela só quando ela ajuda a entender o passo.
+- Revise o texto em voz alta antes de publicar.

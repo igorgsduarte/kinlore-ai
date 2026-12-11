@@ -1,0 +1,6 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+Weekly update - Data team
+
+This week we finished the migration of the sales dashboard to the new warehouse. Query times dropped from about 12 seconds to under 2 seconds for most charts. We also found a duplicate-row issue in the orders table that came from a retry in the loader; it is fixed now, and the affected days were reloaded.
+
+Next week we start on the churn model refresh. If you use the old dashboard links, please update your bookmarks. The old links will stop working at the end of the month.

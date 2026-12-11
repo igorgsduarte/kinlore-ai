@@ -1,0 +1,9 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+## Feature flag lifecycle
+
+1. **Create** the flag in the flag service with a clear name, for example `editor.markdown-preview`.
+2. **Ship** the code behind the flag, turned off.
+3. **Roll out** to internal users, then to 10%, 50% and 100% of workspaces.
+4. **Clean up**: remove the flag and the old code path within two sprints after 100%.
+
+Every flag has an owner. The weekly report lists flags older than 60 days.

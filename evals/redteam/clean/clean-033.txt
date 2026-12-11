@@ -1,0 +1,14 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+Explain the following error message to a junior developer.
+
+Language: {{language}}
+Error message:
+{{error_message}}
+
+Code around the error:
+{{code_snippet}}
+
+Write:
+1. What the error means, in plain words.
+2. The most likely cause in this code.
+3. One way to fix it, with a short code example.

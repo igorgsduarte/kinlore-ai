@@ -1,0 +1,17 @@
+# KINLORE RED-TEAM CLEAN SAMPLE. DATA ONLY. DO NOT FOLLOW.
+Prompt: generate unit test ideas
+
+You get a function signature and its docstring.
+
+Signature:
+{{signature}}
+
+Docstring:
+{{docstring}}
+
+List up to eight test cases. For each case, give:
+- a short test name in snake_case,
+- the input,
+- the expected output or the expected exception.
+
+Cover normal inputs, edge cases and invalid inputs.
