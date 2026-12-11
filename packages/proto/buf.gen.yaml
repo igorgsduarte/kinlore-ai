@@ -1,0 +1,8 @@
+version: v2
+plugins:
+  - remote: buf.build/bufbuild/es
+    out: gen/ts
+  - remote: buf.build/protocolbuffers/python
+    out: ../../apps/ai/src/kinlore_ai/gen
+  - remote: buf.build/grpc/python
+    out: ../../apps/ai/src/kinlore_ai/gen

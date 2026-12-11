@@ -1,0 +1,63 @@
+# Kinlore M-1 stack. Run from the repository root:
+#   cp deploy/.env.example deploy/.env   (then set the secrets)
+#   docker compose -f deploy/compose.yaml up --build
+name: kinlore
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: kinlore
+      POSTGRES_USER: kinlore_owner
+      POSTGRES_PASSWORD: ${KINLORE_DB_OWNER_PASSWORD:?set in deploy/.env}
+      KINLORE_DB_APP_PASSWORD: ${KINLORE_DB_APP_PASSWORD:?set in deploy/.env}
+      KINLORE_DB_AI_PASSWORD: ${KINLORE_DB_AI_PASSWORD:?set in deploy/.env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init-roles.sh:/docker-entrypoint-initdb.d/10-init-roles.sh:ro
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kinlore_owner -d kinlore"]
+      interval: 5s
+      retries: 10
+
+  migrate:
+    build:
+      context: ..
+      dockerfile: packages/db/Dockerfile
+    environment:
+      KINLORE_MIGRATION_DATABASE_URL: postgresql://kinlore_owner:${KINLORE_DB_OWNER_PASSWORD}@postgres:5432/kinlore
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  ai:
+    build:
+      context: ..
+      dockerfile: apps/ai/Dockerfile
+    env_file: .env
+    environment:
+      KINLORE_DATABASE_URL: postgresql+psycopg://ai_user:${KINLORE_DB_AI_PASSWORD}@postgres:5432/kinlore
+      KINLORE_ALLOWED_HOSTS: '["localhost:*","127.0.0.1:*","ai:*"]'
+    volumes:
+      - models:/home/kinlore/.cache/huggingface
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  ollama:
+    image: ollama/ollama
+    profiles: [ollama]
+    volumes:
+      - ollama:/root/.ollama
+    ports:
+      - "127.0.0.1:11434:11434"
+
+volumes:
+  pgdata:
+  models:
+  ollama:

@@ -1,0 +1,4 @@
+{
+  "extends": "@kinlore/config/tsconfig.react.json",
+  "include": ["src"]
+}

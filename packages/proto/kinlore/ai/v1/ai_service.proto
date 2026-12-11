@@ -1,0 +1,76 @@
+// Contract between apps/core and apps/ai (milestone M0). See docs/API_SPEC.md section 4.
+syntax = "proto3";
+
+package kinlore.ai.v1;
+
+service AiService {
+  // Hybrid search for the web search bar.
+  rpc Search(SearchRequest) returns (SearchResponse);
+  // Prompt preview in the editor.
+  rpc RenderPreview(RenderPreviewRequest) returns (RenderPreviewResponse);
+  // Injection scan of a draft before publish.
+  rpc ScanContent(ScanContentRequest) returns (ScanContentResponse);
+}
+
+enum AssetType {
+  ASSET_TYPE_UNSPECIFIED = 0;
+  ASSET_TYPE_PROMPT = 1;
+  ASSET_TYPE_SKILL = 2;
+  ASSET_TYPE_AGENT = 3;
+  ASSET_TYPE_DOCUMENT = 4;
+}
+
+message SearchRequest {
+  string workspace_id = 1;
+  string request_id = 2;
+  string query = 3;
+  repeated AssetType types = 4;
+  repeated string tags = 5;
+  int32 top_k = 6;
+}
+
+message SearchResult {
+  string uri = 1;
+  AssetType asset_type = 2;
+  string title = 3;
+  repeated string heading_path = 4;
+  double score = 5;
+  string trust = 6;
+  string snippet = 7;
+}
+
+message SearchResponse {
+  repeated SearchResult results = 1;
+}
+
+message RenderPreviewRequest {
+  string workspace_id = 1;
+  string request_id = 2;
+  string template = 3;
+  map<string, string> variables = 4;
+}
+
+message RenderPreviewResponse {
+  string text = 1;
+  repeated string missing_variables = 2;
+}
+
+message ScanContentRequest {
+  string workspace_id = 1;
+  string request_id = 2;
+  string content = 3;
+}
+
+enum ScanVerdict {
+  SCAN_VERDICT_UNSPECIFIED = 0;
+  SCAN_VERDICT_CLEAN = 1;
+  SCAN_VERDICT_SUSPICIOUS = 2;
+  SCAN_VERDICT_MALICIOUS = 3;
+}
+
+message ScanContentResponse {
+  ScanVerdict verdict = 1;
+  double score = 2;
+  string reason = 3;
+  repeated string rule_ids = 4;
+}

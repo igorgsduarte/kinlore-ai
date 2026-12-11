@@ -1,0 +1,14 @@
+{
+  "name": "@kinlore/proto",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "lint": "buf lint",
+    "breaking": "buf breaking --against '../../.git#branch=main,subdir=packages/proto'",
+    "generate": "buf generate"
+  },
+  "devDependencies": {
+    "@bufbuild/buf": "^1.76.0"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "app": {
+    "name": "Kinlore",
+    "tagline": "The AI asset registry of your team."
+  },
+  "nav": {
+    "library": "Library",
+    "chat": "Chat",
+    "settings": "Settings"
+  }
+}

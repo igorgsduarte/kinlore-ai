@@ -1,0 +1,9 @@
+pnpm-lock.yaml
+graphify-out/
+apps/ai/
+**/generated/
+**/gen/
+**/routeTree.gen.ts
+.claude/
+CLAUDE.md
+LICENSE

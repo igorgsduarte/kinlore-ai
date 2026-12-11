@@ -1,0 +1,17 @@
+# Build context is the repository root (see deploy/compose.yaml).
+# Keep host build output, dependencies and secrets out of images.
+.git
+**/node_modules
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/dist
+**/coverage
+**/playwright-report
+**/test-results
+graphify-out
+.claude
+**/.env
+**/.env.*
+!**/.env.example

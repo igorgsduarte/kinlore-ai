@@ -1,0 +1,23 @@
+{
+  "name": "kinlore",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @kinlore/web dev",
+    "build": "pnpm -r --if-present build",
+    "lint": "pnpm -r --if-present lint",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:migrate": "pnpm --filter @kinlore/db migrate:deploy"
+  },
+  "devDependencies": {
+    "@kinlore/config": "workspace:*",
+    "prettier": "^3.10.2"
+  }
+}
