@@ -8,12 +8,12 @@ The dev container is in `.devcontainer/devcontainer.json`.
 A Codespace gives you a ready development machine in the cloud.
 It has Node.js, Python, uv and Docker.
 
-| Item            | Requirement                                                                       |
-| --------------- | --------------------------------------------------------------------------------- |
-| Account         | A GitHub account with write access to the repository.                             |
-| Machine         | 4 cores and 8 GB of memory. The dev container requests this.                      |
-| Free hours      | The free hours of GitHub are limited. Check your usage page.                      |
-| Idle Codespaces | Stop the Codespace when you do not use it. A stopped one is free of compute cost. |
+| Item            | Requirement                                                  |
+| --------------- | ------------------------------------------------------------ |
+| Account         | A GitHub account with write access to the repository.        |
+| Machine         | 4 cores and 8 GB of memory. The dev container requests this. |
+| Free hours      | The free hours of GitHub are limited. Check your usage page. |
+| Idle Codespaces | Stop the Codespace when you do not use it. See section 8.    |
 
 ## 2. Open a Codespace
 
@@ -23,10 +23,15 @@ It has Node.js, Python, uv and Docker.
 
 The bootstrap script is `scripts/codespaces-bootstrap.sh`. It does these tasks:
 
-- Creates `deploy/.env` from `deploy/.env.example`.
+- Creates `deploy/.env` from `deploy/.env.example`, if `deploy/.env` does not exist.
+- Puts random values in the new `deploy/.env`: the three database passwords, the admin password and the session secret.
 - Installs the TypeScript dependencies (`pnpm install`).
 - Installs the Python dependencies (`uv sync`).
 - Installs `graphify` and the Claude Code CLI.
+
+The script never changes an existing `deploy/.env`. It never prints a generated value.
+If you created `deploy/.env` by hand, give each empty password a value.
+The compose stack does not start when a database password is empty.
 
 To skip the installs, set `KINLORE_BOOTSTRAP_SKIP_INSTALL=1` before the script runs.
 
@@ -68,12 +73,12 @@ Never commit `deploy/.env`.
 
 ## 4. Ports
 
-| Port  | Service        | Notes                              |
-| ----- | -------------- | ---------------------------------- |
-| 5173  | Web app (Vite) | The Vite default. To be confirmed. |
-| 8000  | AI service     |                                    |
-| 5432  | Postgres       | Silent forward.                    |
-| 11434 | Ollama         | Optional profile.                  |
+| Port  | Service        | Notes             |
+| ----- | -------------- | ----------------- |
+| 5173  | Web app (Vite) | The Vite default. |
+| 8000  | AI service     |                   |
+| 5432  | Postgres       | Silent forward.   |
+| 11434 | Ollama         | Optional profile. |
 
 Keep the ports private. Do not make a port public unless you must.
 
@@ -98,13 +103,30 @@ You have three ways to use Claude Code in a Codespace.
 | VS Code desktop  | Install the GitHub Codespaces extension. Connect to the Codespace. |
 | SSH              | Run `gh codespace ssh`. Then run `claude`.                         |
 
-Sign in one time with `claude`. Or set the `ANTHROPIC_API_KEY` secret.
+To use an API key, set the `ANTHROPIC_API_KEY` secret. Claude Code then uses the key instead of a login.
 
 `claude.ai/code` is a separate cloud environment. It is not this Codespace.
 
+### Log in with a Claude account
+
+The login of `claude` uses an OAuth redirect to `localhost`.
+In a Codespace, this `localhost` is your local computer, not the Codespace.
+Thus the browser cannot reach the login callback.
+
+Use one of these methods. This guide does not yet record which method works in a Codespace.
+
+| Method                    | How                                                                                                    |
+| ------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Paste the code            | Open the login URL in your browser. Copy the authorization code. Paste it into the Claude Code prompt. |
+| Forward the callback port | Forward the callback port of the login URL from the Codespace. Then open the login URL.                |
+| Use a long-lived token    | Run `claude setup-token` on your local computer. Store the token as a personal Codespaces secret.      |
+
+For the secret name of the token, see the Claude Code documentation. `devcontainer.json` does not declare this secret.
+The long-lived token is a credential. Do not commit it. Do not put it in `deploy/.env`.
+
 ## 7. Orca
 
-Status: not yet verified in a Codespace. The task CS-09 verifies these steps.
+Status: not yet verified in a Codespace. The first Codespace run (task CS-09) did not test these steps.
 
 Use Orca Server in the Codespace. Pair it with the local Orca app.
 Orca also has a native SSH mode. Its setup is not documented, so this guide does not use it.
@@ -161,11 +183,37 @@ Notes:
 - Install the agent CLIs on the server. Sign in to each one.
 - The Orca server mode is experimental. Its behavior can change.
 
-## 8. Known gaps
+## 8. Stop the Codespace
 
-The first real Codespace run must confirm these items:
+Stop the Codespace when you do not use it. Use one of these methods:
 
-- Support for Node.js 26 in the `node` dev container feature.
-- The community `uv` feature (`ghcr.io/jsburckhardt/devcontainer-features/uv`).
-- The Vite port 5173.
+| Method     | How                                                                                      |
+| ---------- | ---------------------------------------------------------------------------------------- |
+| GitHub CLI | Run `gh codespace stop`. Select the Codespace.                                           |
+| VS Code    | Open the Command Palette. Run **Codespaces: Stop Current Codespace**.                    |
+| Website    | Open `github.com/codespaces`. Open the menu of the Codespace. Select **Stop codespace**. |
+
+A stopped Codespace has no compute cost.
+It still uses storage, and GitHub bills you for that storage.
+To stop the storage cost, delete the Codespace.
+
+Warning: a delete removes all changes that you did not push. Push your changes before you delete the Codespace.
+
+## 9. Verification status
+
+The first real Codespace run (task CS-09) verified these items:
+
+- The Codespace builds. The dev container features accept Node.js 26, Python 3.13 and `uv`.
+- `bash scripts/check-devcontainer.sh` passes 10 of 10 checks.
+- The full stack runs with `docker compose -f deploy/compose.yaml up --build`.
+- The web app uses port 5173.
+
+The first start of the full stack failed, because the database passwords in `deploy/.env` were empty.
+The bootstrap script now generates these passwords (see section 2).
+
+### Known gaps
+
+These items are not yet verified:
+
 - The Orca steps in section 7.
+- The method that logs in to Claude Code with a Claude account (see section 6).
