@@ -1,0 +1,21 @@
+Blameless wording: replace the left side with the right side.
+
+"X forgot to check the freeze calendar"
+  -> "The deploy started during a freeze window. The deploy tool did not check the calendar."
+
+"X ignored the alert"
+  -> "The alert fired at 02:10 together with 14 other alerts. It was not recognized as urgent."
+
+"X ran the wrong command"
+  -> "The rollback command accepted a version from another service without a warning."
+
+"human error"
+  -> Describe the action, the information available at the time, and the missing safeguard.
+
+"should have known"
+  -> "The runbook did not mention this case."
+
+Questions to ask instead of "who":
+- What did the person see at that moment?
+- What did the tools or the runbook tell them?
+- What would have made the safe action the easy action?
