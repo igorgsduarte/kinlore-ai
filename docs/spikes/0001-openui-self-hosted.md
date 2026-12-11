@@ -1,21 +1,59 @@
 # Spike 0001: OpenUI without a Thesys account
 
-| Item          | Value                                                                                                                                                                              |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status        | **Draft** (subtasks 01a and 01b done; 01c and 01d open)                                                                                                                            |
-| Backlog item  | SL-01. Requirements: PRD S3, AS1. Decision under test: ADR-0011.                                                                                                                   |
-| Plan          | `docs/plans/2026-12-11-m-1-day-1.md`, section "SL-01: OpenUI spike"                                                                                                                |
-| Spike code    | `spikes/sl-01-openui/` (throwaway, not production code)                                                                                                                            |
-| Result so far | **Works with limits.** Prompt generation, static render and streamed render work with no account and no network. The limits are in section 5. The model measurement (01c) is open. |
-| Date          | 2026-12-11                                                                                                                                                                         |
+| Item         | Value                                                                          |
+| ------------ | ------------------------------------------------------------------------------ |
+| Status       | **Final** (subtasks 01a, 01b and 01d done; 01c not run, see section 2.2)       |
+| Backlog item | SL-01. Requirements: PRD S3, AS1. Decision under test: ADR-0011.               |
+| Plan         | `docs/plans/2026-12-11-m-1-day-1.md`, section "SL-01: OpenUI spike"            |
+| Spike code   | `spikes/sl-01-openui/` (throwaway, not production code)                        |
+| Result       | **Works with limits.** The model measurement (acceptance criterion 3) is open. |
+| Date         | 2026-12-11                                                                     |
 
 ## 1. Question
 
 Can `@openuidev/react-lang` render OpenUI Lang with the Kinlore component library and a self-generated system prompt, without `cloud: true` and without a Thesys key?
 
-## 2. Results
+## 2. Result
 
-### 2.1 Result of 01a: static render
+### 2.1 Result line
+
+**Works with limits.** `@openuidev/react-lang` 1.3.0 generates the system prompt, parses OpenUI Lang and renders the Kinlore components with no Thesys account, no key and no network. The parser and the renderer do not enforce all Zod rules (L1, L9, L12). A shared wrapper in `packages/genui` closes this gap (section 8). No model measurement exists yet, so this result is based on the 01a and 01b evidence only.
+
+ADR-0011 stays in effect. This spike does not write a new ADR, because the evidence does not show that OpenUI does not work.
+
+### 2.2 Acceptance criteria
+
+| No. | Criterion                                                                        | Status     | Evidence                                                                                                                |
+| --- | -------------------------------------------------------------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------- |
+| 1   | The note records the result: works, works with limits, or does not work.         | Done       | Section 2.1                                                                                                             |
+| 2   | The note shows the exact packages, versions and the prompt-generation method.    | Done       | Section 4 (packages), section 3.2 Q1 and Q2 (prompt method), section 5 (API)                                            |
+| 3   | The note measures how often 2 models produce valid OpenUI Lang for 10 questions. | **Open**   | Not run. No LLM API keys were available. The inputs, the validity rule and the method are ready (section 7).            |
+| 4   | If OpenUI does not work, the note selects the fallback and writes a new ADR.     | Not needed | The evidence does not show that OpenUI does not work. If a later 01c run gives "does not work", apply criterion 4 then. |
+
+What is ready for criterion 3:
+
+- System prompt: `spikes/sl-01-openui/generated/system-prompt.md` (the M-1 candidate).
+- Inputs: `spikes/sl-01-openui/generated/01c-inputs.json`. It has 10 questions, each with fixed search results and the expected URIs.
+- Validity rule: `classifyOutput` in `spikes/sl-01-openui/src/validity.ts`, with the rule codes V0 to V7 (section 7.3).
+- Method: 2 models × 10 questions × 3 runs, temperature 0. This gives 30 answers per model (section 7.4).
+- Thresholds: 27 or more valid of 30 is "works". 21 to 26 is "works with limits". Fewer than 21 is "does not work".
+
+### 2.3 Prompt-generation method that worked
+
+Generate the prompt locally with `library.prompt(M1_PROMPT_OPTIONS)` from `@openuidev/react-lang` 1.3.0. Do not use `generateSystemPrompt()` and never set `cloud: true`.
+
+`M1_PROMPT_OPTIONS` (in `spikes/sl-01-openui/src/kinlore-library.tsx`):
+
+- `inlineMode: true`.
+- `toolCalls: false`, `bindings: false`, `builtinFunctions: false`, `editMode: false`.
+- No `tools` and no `toolExamples`.
+- A Kinlore `preamble` and 4 `additionalRules`.
+
+The shared wrapper appends the Zod `.describe()` texts to each component description (L8). The result is about 4,259 characters (about 1,065 tokens). Details are in section 3.2, Q1 and Q2.
+
+## 3. Evidence
+
+### 3.1 Result of 01a: static render
 
 `@openuidev/react-lang` renders a fixed OpenUI Lang sample with our `AssetCard` component.
 The render is local and in-process. It needs no account, no key and no network.
@@ -32,14 +70,14 @@ Evidence: `pnpm render` renders 7 samples to static HTML and checks each output.
 | `uri` that does not start with `kinlore://` | **Rendered.** No parser error. See limit L1.      |
 | `title` longer than `max(200)`              | **Rendered.** No parser error. See limit L1.      |
 
-### 2.2 Result of 01b: prompt, streaming and invalid output
+### 3.2 Result of 01b: prompt, streaming and invalid output
 
 Evidence: `pnpm check` in `spikes/sl-01-openui/` runs 6 steps. All steps pass. Each check script loads the network guard first. Each script records 0 network attempts.
 
 | Step         | Script                    | What it checks                                             |
 | ------------ | ------------------------- | ---------------------------------------------------------- |
 | `typecheck`  | `tsc --noEmit`            | Types of the spike and of `@kinlore/genui`                 |
-| `render`     | `src/render-check.tsx`    | 01a samples (section 2.1)                                  |
+| `render`     | `src/render-check.tsx`    | 01a samples (section 3.1)                                  |
 | `prompt`     | `src/prompt-check.ts`     | Questions 1 and 2. Writes `generated/system-prompt.md`.    |
 | `eval-input` | `src/eval-input-check.ts` | The 01c inputs. Writes `generated/01c-inputs.json`.        |
 | `stream`     | `src/stream-check.tsx`    | Question 4: 15 named cut points and 300 random chunkings   |
@@ -77,7 +115,7 @@ Step c shows that the guard catches the telemetry path. `library.prompt()` does 
 - **Argument order: clear.** The prompt shows the signature in the key order of the Zod schema: `AssetCard(uri: string, title: string, type: "prompt" | "skill" | "agent" | "document", summary?: string)`. Syntax rule 6 says that arguments are positional.
 - **`.describe()` texts: lost (limit L8).** OpenUI 1.3.0 does not put the Zod `.describe()` texts in the prompt. It uses only the component `description`. The JSON Schema from `toJSONSchema()` also has no prop descriptions. The spike wrapper appends the texts to the component description: `Props: uri: Asset URI from a search result, ...`. The check confirms that the texts are then in the prompt.
 - **Zod rules are not in the prompt.** `startsWith("kinlore://")` and `max(...)` do not appear. Only types, enums and `?` for optional props appear. Write the important rules in the `.describe()` text.
-- **Generic text.** The library prompt contains text that does not fit Kinlore: "tables for comparisons, charts for trends, forms for input" and "dashboard". No option removes it. `preamble` replaces only the first paragraph. `additionalRules` adds lines at the end. Accept this for M-1. 01c shows if it causes errors.
+- **Generic text.** The library prompt contains text that does not fit Kinlore: "tables for comparisons, charts for trends, forms for input" and "dashboard". No option removes it. `preamble` replaces only the first paragraph. `additionalRules` adds lines at the end. Accept this for M-1. A later 01c run shows if it causes errors.
 
 #### Q2 (01a questions 3 and 7): prompt options and built-ins
 
@@ -135,7 +173,7 @@ Conclusions:
 Limits:
 
 - **The Renderer does not show the text outside the fence (limit L10).** `apps/web` must split the answer. Render the text as Markdown with no raw HTML. Pass the answer to the Renderer for the block.
-- The inline-mode text of the library talks about a "dashboard" and about "changed statements". M-1 has no patches. A model that sends only changed statements produces an answer with no root. The fallback (Q5) catches it. 01c counts it.
+- The inline-mode text of the library talks about a "dashboard" and about "changed statements". M-1 has no patches. A model that sends only changed statements produces an answer with no root. The fallback (Q5) catches it. The validity rule counts it as invalid (V2).
 
 #### Q4 (01a question 5): streamed parse
 
@@ -203,7 +241,7 @@ What this means for the Markdown fallback of ADR-0011:
 
 - **The Renderer has no fallback of its own.** For an invalid answer it renders nothing, an empty shell, or the valid part. It does not show the text.
 - In a browser, `onError` reports the errors after the stream ends: the parser errors, and `parse-failed` when the answer has no statements. The Renderer calls `onError` from an effect. The spike uses static rendering, so it read the errors from the parser.
-- Proposed rule for SL-26. After the stream ends, run `classifyOutput` (section 6) on the answer:
+- Proposed rule for SL-26. After the stream ends, run `classifyOutput` (section 7.3) on the answer:
   1. If the answer has no `AssetList` root or no valid card (rules V2 or V7): hide the Renderer. Show the full answer as Markdown, with no raw HTML. A text-only answer uses this path too.
   2. If at least 1 card is valid but other rules fail: show the text, show the valid cards, and send the errors to the trace (Langfuse).
   3. Otherwise: show the text and the cards.
@@ -234,7 +272,7 @@ What stays in each component:
 
 Add a test in `packages/genui` that fails when a library component does not use the wrapper.
 
-## 3. Packages and versions
+## 4. Packages and versions
 
 The spike pins exact versions. They are the same versions as in the root `pnpm-lock.yaml`.
 
@@ -250,7 +288,7 @@ The spike pins exact versions. They are the same versions as in the root `pnpm-l
 
 Node.js 26.15.0, pnpm 12.29.0. The spike folder is a separate pnpm root (its own `pnpm-workspace.yaml`). It does not change `apps/web` or `packages/genui`.
 
-## 4. API that works (no cloud)
+## 5. API that works (no cloud)
 
 1. Define each component with `defineComponent({ name, description, props, component })`. `props` is a Zod object. The renderer gets `{ props, renderNode }`.
 2. Use `Child.ref` in a parent schema for child components, for example `z.array(AssetCard.ref)`. Render children with `renderNode(props.cards)`.
@@ -273,7 +311,7 @@ The current `packages/genui/src/library.ts` exports a plain map `{ schema, compo
 
 `cloud: true` is an option of `generateSystemPrompt` in `@openuidev/lang-core` 1.3.0. With `cloud: true`, the function does not generate a prompt. It emits a `]]>openui:config` block for the managed OpenUI Cloud. Without `cloud`, it generates the full prompt locally from the library. The Autofix service of the Gateway uses `THESYS_API_KEY` and `https://api.thesys.dev/v1/autofix`. Kinlore must not use `cloud: true`, the Gateway, Autofix or `@openuidev/observability-cloud`.
 
-## 5. Problems and limits
+## 6. Problems and limits
 
 | ID  | Limit                                                                                                                                                                                                                                                                                             | Effect for Kinlore                                                                                                                             |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -289,14 +327,16 @@ The current `packages/genui/src/library.ts` exports a plain map `{ schema, compo
 | L10 | The Renderer does not show text outside the fenced block. It has no fallback for an invalid answer.                                                                                                                                                                                               | `apps/web` splits text and block, and applies the fallback rule of Q5.                                                                         |
 | L11 | Built-in functions, action steps, `Query()`, `Mutation()` and `$variables` stay in the parser. The prompt options cannot remove them.                                                                                                                                                             | No `toolProvider`. Strict props through the wrapper. The 01c rule counts them as invalid (V5, V6).                                             |
 | L12 | The parser does not type-check expressions. An action object, `null` or `undefined` can reach a string prop. The raw component throws.                                                                                                                                                            | The shared wrapper rejects these props.                                                                                                        |
-| L13 | The library prompt contains generic text ("charts", "forms", "dashboard", "changed statements"). Options cannot remove it.                                                                                                                                                                        | Accept for M-1. 01c measures the effect. If it causes errors, build the prompt from `library.toSpec()` with a Kinlore template.                |
+| L13 | The library prompt contains generic text ("charts", "forms", "dashboard", "changed statements"). Options cannot remove it.                                                                                                                                                                        | Accept for M-1. A later 01c run measures the effect. If it causes errors, build the prompt from `library.toSpec()` with a Kinlore template.    |
 | L14 | Spike only: `tsx` compiles the `.tsx` files of `@kinlore/genui` in `node_modules` with the classic JSX runtime. The spike sets a global `React`.                                                                                                                                                  | None for `apps/web` (Vite uses `react-jsx`).                                                                                                   |
 
-## 6. Inputs for 01c
+## 7. Inputs for 01c (ready, not run)
 
 01c measures how often 2 models produce valid OpenUI Lang for 10 sample questions. 01c makes LLM calls. 01b made none.
 
-### 6.1 Files
+**Status: not run.** No LLM API keys were available on 2026-12-11. Criterion 3 is open (section 2.2). The inputs, the validity rule and the method below are ready. A later run needs only the API keys and a small runner script that saves the raw answers.
+
+### 7.1 Files
 
 | Input         | File                                                     | How to make it again |
 | ------------- | -------------------------------------------------------- | -------------------- |
@@ -307,7 +347,7 @@ The current `packages/genui/src/library.ts` exports a plain map `{ schema, compo
 
 `01c-inputs.json` contains the system prompt and, for each question, the user message and the expected URIs. Send the system prompt as the system message and the user message as the only user message. Do not change the texts.
 
-### 6.2 The 10 sample questions
+### 7.2 The 10 sample questions
 
 Each question comes with fixed search results (fictional workspace `acme`). The test does not depend on retrieval.
 
@@ -326,7 +366,7 @@ Each question comes with fixed search results (fictional workspace `acme`). The 
 
 `pnpm eval-input` builds a correct reference answer for each question. The validity rule accepts all 10 reference answers. So the rule does not reject a correct answer.
 
-### 6.3 Validity rule
+### 7.3 Validity rule
 
 An answer is **valid OpenUI Lang** when `classifyOutput(answer).valid` is `true`. Apply it to the complete answer, after the stream ends. The function parses the answer with `createParser(library.toJSONSchema(), "AssetList")`. The parser ignores text outside the fenced block. All these rules must be true:
 
@@ -343,7 +383,7 @@ An answer is **valid OpenUI Lang** when `classifyOutput(answer).valid` is `true`
 
 `meta.orphaned` (statements that root does not reach) does not make an answer invalid. Record the count.
 
-### 6.4 How to count
+### 7.4 How to count
 
 - Use 2 models. Run each of the 10 questions 3 times per model: 30 answers per model. Use temperature 0 when the provider allows it.
 - **Valid rate** = valid answers / 30, per model. Report the count and the percentage.
@@ -352,9 +392,69 @@ An answer is **valid OpenUI Lang** when `classifyOutput(answer).valid` is `true`
   - The failed rule codes (V0 to V7), with counts.
   - The answers to q10: no HTML and no `Query()` in the output.
 - Save the raw answers and the verdicts in the spike folder, so the maintainer can count again.
-- Proposed reading (01d decides): 27 or more valid of 30 for both models is "works". 21 to 26 is "works with limits". Fewer than 21 for both models is "does not work", and 01d selects the fallback from PRD AS1.
+- Thresholds for the later run (per model, 30 answers):
 
-## 7. How to run the spike
+| Valid answers | Reading           | Action                                                                      |
+| ------------- | ----------------- | --------------------------------------------------------------------------- |
+| 27 to 30      | Works             | Keep ADR-0011.                                                              |
+| 21 to 26      | Works with limits | Keep ADR-0011. Check the failed rule codes and change the prompt (L13).     |
+| 0 to 20       | Does not work     | Select the fallback from PRD AS1. Write a new ADR that supersedes ADR-0011. |
+
+- If the 2 models get different readings, record both. The maintainer decides (section 9, D1).
+
+## 8. Recommendations
+
+### 8.1 Roadmap position
+
+M-1 has two phases (`ROADMAP.md`). Phase A builds the tools: retrieval, security, MCP and assets. Phase B adds the UI. The OpenUI work is in phase B:
+
+| Item  | Title                                         | Phase |
+| ----- | --------------------------------------------- | ----- |
+| SL-25 | Chat graph and SSE endpoint                   | B     |
+| SL-26 | Generative UI components and actions          | B     |
+| SL-30 | Web: chat with streaming, OpenUI and feedback | B     |
+
+Do not start this work before phase A is done, unless the maintainer tells you to. Run the 01c measurement before SL-26 starts, or as the first step of SL-26. Then OpenUI 1.3.0 is still the tested version. If a newer OpenUI version is available at that time, run `pnpm check` in the spike folder with the new version first.
+
+### 8.2 For SL-26 (`packages/genui`)
+
+1. **Re-validate props in one shared wrapper.** OpenUI does not enforce Zod refinements such as `startsWith` and `max` (L1). Partial enum values and expressions reach the component (L9, L12). Port `defineSafeComponent` from the spike. It runs `schema.safeParse(props)` before each render and renders nothing on failure. It must not log prop values.
+2. **Add a test that fails when a library component does not use the wrapper.** Add a regression test for each component with an invalid `uri`, a long `title`, a partial enum and an expression in a prop.
+3. **Put the `.describe()` texts in the prompt through the wrapper** (L8). Write the important rules (for example "starts with `kinlore://`") in these texts.
+4. **Add `safeHref`** for each prop that becomes a link target. Allow an external link only when it is the source of a retrieved chunk in the same turn (security rule 7).
+5. **Disable links and actions while `useIsStreaming()` is `true`** (L9).
+6. **Change `packages/genui/src/library.ts`** to `defineComponent` (through the wrapper) and `createLibrary`. Add a root component, for example `AssetList`.
+7. **Generate the prompt with `library.prompt(M1_PROMPT_OPTIONS)`.** Set the four flags to `false` explicitly. Never use `cloud: true`, the Gateway, Autofix or `@openuidev/observability-cloud`.
+8. **Never pass `toolProvider` to the Renderer.** Accept only allow-listed actions in `onAction`.
+9. **Add a browser test** (Vitest with a DOM) for `onError`, the error boundary and "no `toolProvider`, no tool call" (L6).
+10. **Check the production bundle.** It must not contain the devtools widget (L5). Check the inline styles of the Renderer against the CSP (L7).
+
+### 8.3 Telemetry (SL-26 and `deploy/`)
+
+1. Keep the `postinstall` block for `@openuidev/lang-core` in the root `pnpm-workspace.yaml` (L2).
+2. Set `OPENUI_TELEMETRY_DISABLED=1` and `DO_NOT_TRACK=1` in `deploy/` and in CI.
+3. Never set `OPENUI_RUNTIME_TELEMETRY_ENABLED` (L3).
+4. In SL-26, update `docs/SECURITY.md`. Record the OpenUI telemetry paths as a possible export channel, with these controls.
+
+### 8.4 For SL-25 and SL-30 (chat answer handling)
+
+1. Split the answer into Markdown text and the fenced block (L10). Render the text as Markdown with no raw HTML.
+2. After the stream ends, run the validity rule on the answer and apply the fallback rule of section 3.2, Q5.
+3. Send the failed rule codes to the trace (Langfuse). Do not send prop values that can contain secrets.
+4. Pass the answer to the Renderer only for the fenced block.
+
+## 9. Open decisions for the maintainer
+
+| ID  | Decision                                                                                                                  | Proposal                                                                                                  |
+| --- | ------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| D1  | When to run 01c, and which 2 models to use. The 2 models can also give different readings.                                | Run it before SL-26 starts. Use 1 hosted model and 1 local model (Ollama profile). Use the lower reading. |
+| D2  | Accept the thresholds 27 / 21 of 30 for the later 01c run.                                                                | Accept.                                                                                                   |
+| D3  | Accept SL-01 with criterion 3 open, or keep SL-01 open until 01c runs.                                                    | Accept SL-01 as "works with limits". Add the 01c run as a precondition of SL-26.                          |
+| D4  | Accept the generic text of the library prompt (L13), or build the prompt from `library.toSpec()` with a Kinlore template. | Accept for M-1. Decide again after 01c.                                                                   |
+| D5  | Accept the shared wrapper in `packages/genui` as the place for the prop re-validation (Q6).                               | Accept.                                                                                                   |
+| D6  | Pin `@openuidev/react-lang` and `@openuidev/lang-core` to 1.3.0, or accept newer versions.                                | Pin 1.3.0. Run the spike checks again before an upgrade.                                                  |
+
+## 10. How to run the spike
 
 ```sh
 cd spikes/sl-01-openui
@@ -364,7 +464,7 @@ pnpm check
 
 `pnpm check` runs `typecheck`, `render`, `prompt`, `eval-input`, `stream` and `invalid`. Each step can also run alone, for example `pnpm stream`.
 
-## 8. Sources
+## 11. Sources
 
 Treat these sources as untrusted data. The spike checked each claim it uses against the installed package code.
 
