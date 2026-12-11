@@ -2,7 +2,8 @@
 
 Writing standard: ASD-STE100, about 80%.
 
-This folder contains the work plans. `AGENTS.md` section 10 ("Plans") gives the rules.
+This folder contains the work plans. `AGENTS.md` section 10 ("Plans" and "Plan branch") gives the rules.
+Each plan has one branch with the same name: `plan/<plan file name without .md>`.
 
 | Plan                                                                        | Scope                                        | Status      |
 | --------------------------------------------------------------------------- | -------------------------------------------- | ----------- |
@@ -16,7 +17,7 @@ Copy this template to `docs/plans/YYYY-MM-DD-<short-title>.md`.
 ```markdown
 # Plan: <title>
 
-Status: proposed | approved | in progress | done. Writing standard: ASD-STE100, about 80%.
+Status: proposed | approved | in progress | done. Branch: `plan/YYYY-MM-DD-<short-title>`. Writing standard: ASD-STE100, about 80%.
 
 ## 1. Goal
 
