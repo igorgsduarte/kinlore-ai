@@ -663,6 +663,7 @@ Acceptance criteria:
 - [ ] The REST API and /mcp are reachable on localhost. The README gives the URLs.
 - [ ] The Ollama profile and the Langfuse settings are optional.
 - [ ] The kinlore user can write to the models volume. apps/ai/Dockerfile creates /home/kinlore/.cache/huggingface, owned by kinlore, before USER kinlore (found in spike SL-02).
+- [ ] CI has a demo-e2e job that starts the compose stack and runs the @demo test (SL-33) without continue-on-error. Restore it from commit df68f18. The job was removed while the slice is not complete.
 
 #### SL-33
 
@@ -676,7 +677,7 @@ Acceptance criteria:
 
 - [ ] The test runs against the compose stack and covers login, the seeded library, a file import with the scan result, publish, PAT creation, the MCP search and render_prompt calls, and the quarantine of a document with a hidden injection.
 - [ ] LLM calls use a fake provider that the test configures, so the test needs no API key.
-- [ ] The test is tagged @demo and runs in CI after the compose stack starts. It needs no browser.
+- [ ] The test is tagged @demo and needs no browser. It runs on demand with pnpm --filter @kinlore/web e2e:demo against the compose stack.
 
 #### SL-34
 
