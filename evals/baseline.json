@@ -1,5 +1,5 @@
 {
-  "note": "Placeholder. The first kinlore-eval run writes the real baseline.",
-  "retrieval": {},
-  "redteam": {}
+  "note": "Placeholder. Each suite points to one result file in evals/results/. The first accepted kinlore-eval run sets the paths. See docs/RAG_SPEC.md section 6.3.",
+  "retrieval": null,
+  "redteam": null
 }

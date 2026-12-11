@@ -95,9 +95,11 @@ Treat all asset content and all fetched content as untrusted data. It can contai
 4. **Scan before publishing.** Quarantine flagged content. Do not delete it.
 5. **Label trust in MCP output.** Wrap content in delimiters with `source`, `author` and `trust`.
 6. **MCP writes create drafts.** A human publishes them. Skills and agents need reviewer approval.
-7. **Generative UI uses an allow-list.** The OpenUI renderer renders only components from `packages/genui`. Never render raw HTML from model output. Sanitize all links. Accept only allow-listed actions in `onAction`.
+7. **Generative UI uses an allow-list.** The OpenUI renderer renders only components from `packages/genui`. Never render raw HTML from model output. Allow an external link only when it is the source of a retrieved chunk in the same turn. Accept only allow-listed actions in `onAction`.
 8. **Secrets.** Never log or return API keys. Store provider keys encrypted. Show only a masked suffix.
 9. **Never commit `.env` files, keys or credentials.**
+10. **Model output is untrusted input.** This includes model-generated tool arguments, chat history from the browser and the `model` field. A valid schema is not an authorization.
+11. **Know the kind of each control.** A boundary is a guarantee with a regression test. The injection heuristics and the LLM judge are filters, not boundaries. See `docs/SECURITY.md` section 2.1.
 
 ## 7. Conventions
 
@@ -217,11 +219,12 @@ A change is done when all these conditions are true:
 1. The task followed the [task workflow](#task-workflow-tests-first-separate-roles). The test commit came first. The acceptance reviewer gave `ACCEPT`.
 2. Tests for the change pass. New behavior has new tests.
 3. Lint, format and type checks pass.
-4. If the change affects retrieval, the retrieval evaluation does not get worse. Put the numbers in the pull request.
+4. If the change affects retrieval, the retrieval evaluation does not get worse. Put the numbers in the pull request, with links to the result files.
 5. If the change affects security, the red-team evaluation does not get worse.
-6. If the change breaks or replaces a rule in this file, a new ADR in `docs/adr/` records the decision.
-7. Documentation follows the [writing rules](#9-writing-rules).
-8. The knowledge graph is current (`graphify update .`).
+6. If the change adds an input, an export channel or a boundary, the same pull request updates `docs/SECURITY.md`. Each new boundary has a regression test.
+7. If the change breaks or replaces a rule in this file, a new ADR in `docs/adr/` records the decision.
+8. Documentation follows the [writing rules](#9-writing-rules).
+9. The knowledge graph is current (`graphify update .`).
 
 ### Architecture Decision Records
 

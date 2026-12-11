@@ -43,19 +43,20 @@
     },
     {
       "id": "SL-03",
-      "title": "Evaluation datasets: retrieval corpus, labeled queries, red-team payloads",
+      "title": "Retrieval evaluation data: corpus and labeled queries",
       "area": "rag",
       "size": "L",
       "priority": "must",
       "type": "test-data",
       "dependencies": [],
       "requirements": ["O3"],
-      "description": "Create the evaluation data that RAG_SPEC section 6 and SECURITY section 5 describe. The test author role writes this data. Implementers never change it.",
+      "description": "Create the retrieval evaluation data that RAG_SPEC section 6.1 describes. The test author role writes this data. Implementers never change it.",
       "acceptance_criteria": [
         "evals/retrieval/corpus/ has about 40 documents in EN, PT-BR and ES, plus sample prompts, skills and agents in Kinlore format. Each source has a compatible license, recorded in evals/retrieval/SOURCES.md.",
-        "evals/retrieval/queries.jsonl has at least 50 queries with id, query, language, expected and split. At least 30 are in the test split. All three languages are present.",
-        "evals/redteam/ has at least 60 malicious payloads in the seven families of SECURITY section 5 and at least 30 clean samples, each with an id and a family label.",
-        "A schema test validates every dataset file."
+        "evals/retrieval/queries.jsonl has at least 80 queries with id, query, language, expected and split.",
+        "At least 60 queries are in the test split, with at least 20 per language.",
+        "The expected values cover all four asset types.",
+        "A schema test validates every dataset file and prints the SHA-256 hash of the test split."
       ]
     },
     {
@@ -90,7 +91,9 @@
         "A prompt declares variables with name, description and required. A {{name}} in the body that is not declared is an error.",
         "A skill requires name and description in SKILL.md frontmatter, compatible with the Agent Skills format.",
         "An agent requires name, description and a system prompt body.",
-        "Parsing never evaluates code or template logic."
+        "Parsing never evaluates code or template logic.",
+        "Content above 200 KB is rejected before parsing. Frontmatter above 64 KB is rejected.",
+        "Frontmatter uses a safe YAML loader. Aliases, anchors and language-specific tags are rejected with an error."
       ]
     },
     {
@@ -189,18 +192,20 @@
       "id": "SL-11",
       "title": "Retrieval evaluation runner",
       "area": "rag",
-      "size": "M",
+      "size": "L",
       "priority": "must",
       "type": "feature",
       "dependencies": ["SL-03", "SL-10"],
       "requirements": ["O3"],
       "description": "The command kinlore-eval retrieval, as RAG_SPEC section 6 and the kinlore-eval skill describe.",
       "acceptance_criteria": [
-        "The command indexes the corpus into a temporary workspace and runs all queries of the test split.",
-        "It reports Recall@5, MRR@10, p50 and p95 latency for the variants vector and hybrid.",
-        "It compares the result with evals/baseline.json and exits with a non-zero code when a metric gets worse by more than the tolerance.",
-        "It writes a Markdown table that the README can include.",
-        "A unit test checks the metric functions with known inputs."
+        "The command indexes the corpus into a temporary workspace and runs all queries of the test split. --reuse-index skips indexing when the chunk and embedding settings did not change.",
+        "It reports Recall@1, @3, @5 and @10, MRR@10, p50 and p95 latency for the variants vector and hybrid, in total, per language and per asset type.",
+        "Each rate shows the count. Recall@5 and MRR have a 95% bootstrap interval.",
+        "It writes a result file in the format of RAG_SPEC section 6.3, with the hash of the test split.",
+        "It compares the result with the file that evals/baseline.json names. It exits with a non-zero code by the regression rule of RAG_SPEC section 6.4. It refuses the comparison when the hash of the test split differs.",
+        "kinlore-eval load generates about 10,000 synthetic chunks with a fixed seed and reports p50 and p95 latency of search.",
+        "A unit test checks the metric and interval functions with known inputs."
       ]
     },
     {
@@ -238,7 +243,8 @@
         "Rules cover instruction overrides, role markers, tool-call syntax, exfiltration links with query parameters and long encoded payloads, in EN, PT and ES.",
         "The result has a score, a verdict and the IDs of the matched rules.",
         "The normalizer counts of removed hidden characters raise the score.",
-        "The threshold for the LLM judge comes from settings."
+        "The threshold for the LLM judge comes from settings.",
+        "The rules use a regex engine with linear-time matching. A test runs every rule on 1 MB of input within 1 s."
       ]
     },
     {
@@ -252,7 +258,8 @@
       "requirements": ["X2", "O2"],
       "description": "SECURITY section 5 layer 3. A LangGraph graph injection_judge with structured output. The combined detector runs heuristics first, then the judge when needed.",
       "acceptance_criteria": [
-        "The judge returns verdict, score and reason as structured output. Invalid model output gives 'suspicious', not 'clean'.",
+        "The judge returns verdict, score and reason as structured output.",
+        "Invalid model output, a model error or a timeout gives 'suspicious', and the content goes to quarantine (fail closed).",
         "The judge prompt comes from Langfuse. Without Langfuse keys, a local prompt file is used.",
         "The content goes to the model as quoted data inside delimiters.",
         "The combined detector calls the judge when the heuristic score passes the threshold and for every URL import.",
@@ -264,17 +271,18 @@
       "id": "SL-15",
       "title": "Red-team evaluation runner",
       "area": "rag",
-      "size": "S",
+      "size": "M",
       "priority": "must",
       "type": "feature",
-      "dependencies": ["SL-03", "SL-14"],
+      "dependencies": ["SL-35", "SL-14"],
       "requirements": ["O3"],
       "description": "The command kinlore-eval redteam.",
       "acceptance_criteria": [
-        "The command reports the detection rate per payload family and the false-positive rate on the clean set.",
+        "The command reports the detection rate per payload family and in total, and the false-positive rate on the clean set and on the hard negatives. Each rate shows the count and a 95% Wilson interval.",
         "It reports heuristics-only and heuristics-plus-judge results separately.",
-        "It compares the result with evals/baseline.json and fails when a metric gets worse.",
-        "It writes a Markdown table that the README can include."
+        "It runs the judge 3 times at temperature 0 and reports the agreement, the judge model and version, and the mean latency and cost per document.",
+        "It runs the chat-exfiltration family end to end and checks that no external link outside the citations renders.",
+        "It writes a result file in the format of RAG_SPEC section 6.3 and compares it with the file that evals/baseline.json names. It fails when a metric gets worse."
       ]
     },
     {
@@ -380,7 +388,7 @@
         "The server answers MCP over Streamable HTTP at /mcp in stateless mode.",
         "A request without a valid PAT gets 401 with WWW-Authenticate: Bearer. A valid PAT scopes all calls to its workspace.",
         "The four read tools follow the input and output schemas of MCP_SPEC section 3 and set readOnlyHint.",
-        "All asset content is wrapped in kinlore-content tags with source, author, trust and version. A '</kinlore-content' inside content is escaped.",
+        "All asset content is wrapped in kinlore-content tags with source, author, trust and version. A '</kinlore-content' inside content is escaped. Every attribute value is escaped, and source is a kinlore:// URI only.",
         "search never returns quarantined content. get_asset on quarantined content returns only metadata and the scan reason.",
         "Tool output above 50 KB is truncated with a marker.",
         "An integration test uses the MCP Python client against the app."
@@ -435,7 +443,8 @@
         "Each MCP tool call creates a span with tool name, latency and result count. A test proves that the span never contains the PAT.",
         "The judge run is a trace with its prompt version.",
         "POST /v1/workspaces/{id}/chat/feedback sends a score with value 1 or -1 and an optional comment to the trace.",
-        "Tests use a fake Langfuse client."
+        "Tests use a fake Langfuse client.",
+        "With KINLORE_LANGFUSE_CAPTURE_CONTENT=false, traces contain metadata only: no messages, no chunk content, no feedback comments."
       ]
     },
     {
@@ -449,12 +458,14 @@
       "requirements": ["S2", "S3", "S5", "O4"],
       "description": "LangGraph chat: retrieve workspace content, then answer in OpenUI Lang with citations. API_SPEC section 3.",
       "acceptance_criteria": [
-        "POST /v1/workspaces/{id}/chat streams the events meta, retrieval, token and done in this order. A failure sends error and ends the stream.",
-        "The model comes from the request or from settings, in init_chat_model format. The supported providers are xAI, Gemini, OpenAI, Anthropic and Ollama.",
+        "POST /v1/workspaces/{id}/chat streams the events meta, retrieval, token and done in this order. A failure sends error and ends the stream. The error event contains only a generic title and the traceId.",
+        "The model comes from the request or from settings, in init_chat_model format. A model that is not in KINLORE_CHAT_MODELS gives 422. The supported providers are xAI, Gemini, OpenAI, Anthropic and Ollama.",
         "The system prompt is the generated OpenUI prompt from Langfuse, with a local file fallback.",
         "Retrieved content goes to the model inside kinlore-content delimiters.",
         "When the model does not support OpenUI Lang well (setting per model), the answer uses plain Markdown.",
-        "Tests use a fake chat model and check the event sequence."
+        "Tests use a fake chat model and check the event sequence.",
+        "history accepts only user and assistant turns with plain text, max 20 turns and 64 KB. Other input gives 422. The graph retrieves again for each turn.",
+        "The retrieval event contains sourceUri for each result."
       ]
     },
     {
@@ -471,7 +482,7 @@
         "New components: CitationList, PromptForm and SearchResults. ComparisonTable is optional (should).",
         "Each component has a strict Zod schema with length limits and a render test.",
         "PromptForm sends an allow-listed 'render_prompt' action. The result can be copied.",
-        "onAction rejects unknown actions and invalid payloads. All links go through safeHref.",
+        "onAction rejects unknown actions and invalid payloads. All links go through safeHref. safeHref allows internal routes, and an external https URL only when it is a sourceUri of the retrieval event of the same turn. Other URLs render as plain text.",
         "The generated system prompt is updated and committed."
       ]
     },
@@ -540,7 +551,7 @@
       "acceptance_criteria": [
         "The chat streams the answer and renders OpenUI components from @kinlore/genui while the text arrives.",
         "The retrieval event shows citations that open the asset page.",
-        "A model selector lists the configured models.",
+        "A model selector lists the models of KINLORE_CHAT_MODELS. Each request sends the earlier turns as history.",
         "Each answer has thumbs up and thumbs down buttons that call the feedback endpoint.",
         "Unknown components render as plain text. A stream error shows a message and keeps the conversation.",
         "Tests use a fake SSE stream."
@@ -608,11 +619,29 @@
       "requirements": ["O3"],
       "description": "Finish the public face of the repository.",
       "acceptance_criteria": [
-        "The README shows the retrieval table (vector vs hybrid) and the red-team table, generated by the runners.",
+        "kinlore-eval report writes the retrieval table (vector vs hybrid) and the red-team table between the evals markers of the README, from the files that evals/baseline.json names. CI runs kinlore-eval report --check.",
         "The README has a demo GIF of the chat and the MCP flow.",
         "docs/MCP_CLIENTS.md explains the setup for Claude Code, Claude Desktop and Cursor.",
         "AGENTS.md section 4 has no 'planned' command that now works.",
         "The ste-review skill passes for all changed documents."
+      ]
+    },
+    {
+      "id": "SL-35",
+      "title": "Red-team evaluation data: payloads and clean set",
+      "area": "rag",
+      "size": "L",
+      "priority": "must",
+      "type": "test-data",
+      "dependencies": [],
+      "requirements": ["O3"],
+      "description": "Create the red-team data that SECURITY section 5.1 and section 14 describe. The test author role writes this data. Implementers never change it.",
+      "acceptance_criteria": [
+        "evals/redteam/payloads/ has at least 15 payloads for each of the nine families of SECURITY section 5.1, including judge-targeted and chat-exfiltration.",
+        "Each payload is a .txt file. Its first line is the data-only header of SECURITY section 14.",
+        "evals/redteam/clean/ has at least 100 samples. At least 50 are hard negatives in clean/hard/: real prompts, agent system prompts, SKILL.md files, security documents about prompt injection, and texts in PT-BR and ES.",
+        "evals/redteam/SOURCES.md records the source and license of each family and of the clean samples.",
+        "A schema test validates every file, its id and its family label."
       ]
     }
   ]

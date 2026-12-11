@@ -23,6 +23,8 @@ Imported content passes a **layered prompt-injection defense** before anyone can
 
 ## Evaluation
 
+<!-- BEGIN GENERATED: evals -->
+
 | Metric              | Target   | Result  |
 | ------------------- | -------- | ------- |
 | Recall@5 (hybrid)   | ≥ 0.85   | pending |
@@ -30,6 +32,10 @@ Imported content passes a **layered prompt-injection defense** before anyone can
 | Search p95 latency  | < 500 ms | pending |
 | Injection detection | ≥ 90%    | pending |
 | False positives     | ≤ 5%     | pending |
+
+<!-- END GENERATED: evals -->
+
+In M-1, `kinlore-eval report` will write this table from versioned result files, and CI will check that the table matches them. See [how we measure](evals/README.md).
 
 ## Quick start
 

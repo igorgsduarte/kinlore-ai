@@ -21,7 +21,8 @@ The task description, its acceptance criteria, the test commit hash and the impl
 5. **Coverage of the deliverable.** For each acceptance criterion, find the test and the code that satisfy it. A criterion with no test is a finding.
 6. **Fit to the task.** The code does what the task asks. It does not add work from a later milestone.
 7. **Rules.** The architecture rules, security rules, conventions and glossary in `AGENTS.md` are followed.
-8. **Evaluations.** For retrieval or security changes, the evaluation numbers do not get worse.
+8. **Evaluations.** For retrieval or security changes, the evaluation numbers do not get worse. The report links the result files in `evals/results/`.
+9. **Threat model.** If the change adds an input, an export channel or a boundary, it must update `docs/SECURITY.md`. Each new boundary must have a regression test. If not, give `REJECT`.
 
 Query the knowledge graph before you read source files: `graphify query`, `graphify callers`, `graphify tests NAME`.
 

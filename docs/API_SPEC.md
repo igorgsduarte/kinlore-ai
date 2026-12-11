@@ -135,21 +135,30 @@ Request:
 {
   "conversationId": "0193…",
   "message": "Which prompt do we use for code review?",
+  "history": [
+    { "role": "user", "text": "Do we have a prompt for release notes?" },
+    { "role": "assistant", "text": "Yes. The prompt release-notes has version 2." }
+  ],
   "model": "openai:gpt-5-mini"
 }
 ```
 
-`model` is optional. The default comes from settings. The format is the `init_chat_model` format `<provider>:<model>`.
+| Field     | Rule                                                                                                                                                                                         |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `model`   | Optional. The format is the `init_chat_model` format `<provider>:<model>`. It must be in `KINLORE_CHAT_MODELS`. Another value gives `422`. Without it, the server uses `KINLORE_CHAT_MODEL`. |
+| `history` | Optional. Earlier turns of the conversation, oldest first. Only `user` and `assistant` roles with plain text. Max 20 turns and 64 KB. Another role or a larger history gives `422`.          |
+
+The browser sends `history` because the server does not store conversations in M-1. The server treats `history` as untrusted input (`SECURITY.md` section 11).
 
 Events:
 
-| Event       | Data                                             | Meaning                                       |
-| ----------- | ------------------------------------------------ | --------------------------------------------- |
-| `meta`      | `{ "traceId": "…", "conversationId": "…" }`      | First event. `traceId` is the Langfuse trace. |
-| `retrieval` | `{ "results": [{ "uri", "title", "score" }] }`   | Sources used. The UI shows them as citations. |
-| `token`     | `{ "text": "…" }`                                | OpenUI Lang text delta                        |
-| `done`      | `{ "usage": { "inputTokens", "outputTokens" } }` | End of the answer                             |
-| `error`     | Problem Details object                           | Failure. The stream ends.                     |
+| Event       | Data                                                            | Meaning                                                                                                                                                              |
+| ----------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `meta`      | `{ "traceId": "…", "conversationId": "…" }`                     | First event. `traceId` is the Langfuse trace.                                                                                                                        |
+| `retrieval` | `{ "results": [{ "uri", "title", "score", "sourceUri" }] }`     | Sources used. The UI shows them as citations. `sourceUri` is the external source of a document, or `null`. `safeHref` allows only these external URLs in the answer. |
+| `token`     | `{ "text": "…" }`                                               | OpenUI Lang text delta                                                                                                                                               |
+| `done`      | `{ "usage": { "inputTokens", "outputTokens" } }`                | End of the answer                                                                                                                                                    |
+| `error`     | Problem Details object with a generic `title` and the `traceId` | Failure. The stream ends. No stack trace, SQL, provider message or internal address (`SECURITY.md` section 13).                                                      |
 
 Feedback: `POST /v1/workspaces/{workspaceId}/chat/feedback` with `{ "traceId", "value": 1 | -1, "comment"? }`. The server sends a Langfuse score.
 

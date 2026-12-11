@@ -51,14 +51,14 @@ Run the lanes in parallel. Each lane uses its own agent sessions.
 | ----------------- | ------------------------------------------------------------- | ------------------ |
 | A. Retrieval core | SL-02, SL-04, SL-05, SL-06, SL-07, SL-08, SL-09, SL-10, SL-11 | Immediately        |
 | B. Security       | SL-12, SL-13, SL-14, SL-15                                    | Immediately        |
-| C. Test data      | SL-03, SL-33                                                  | Immediately        |
+| C. Test data      | SL-03, SL-35, SL-33                                           | Immediately        |
 | D. API and MCP    | SL-16, SL-17, SL-18, SL-19, SL-20, SL-21, SL-22, SL-23, SL-24 | After SL-04, SL-05 |
 | E. Web and UI     | SL-01, SL-26, SL-27, SL-28, SL-29, SL-25, SL-30               | SL-01 immediately  |
 | F. Delivery       | SL-31, SL-32, SL-34                                           | After SL-09, SL-27 |
 
 ### 3.3 Order for day 1
 
-1. Start SL-01, SL-02, SL-03 and SL-33 in parallel. They have no dependencies.
+1. Start SL-01, SL-02, SL-03, SL-35 and SL-33 in parallel. They have no dependencies.
 2. Start SL-04, SL-05, SL-06 and SL-12. They have no dependencies and unblock the critical path.
 3. Continue lane A to SL-10 before the end of day 1 if possible.
 
@@ -79,42 +79,43 @@ Move a cut item to a new task in the next milestone. Do not drop it silently.
 
 ### 4.1 Overview
 
-| ID              | Title                                                                     | Area     | Size | Priority | Depends on                 |
-| --------------- | ------------------------------------------------------------------------- | -------- | ---- | -------- | -------------------------- |
-| [SL-01](#sl-01) | Spike: OpenUI without a Thesys account                                    | frontend | S    | must     | —                          |
-| [SL-02](#sl-02) | Spike: local embedding model on CPU                                       | rag      | S    | must     | —                          |
-| [SL-03](#sl-03) | Evaluation datasets: retrieval corpus, labeled queries, red-team payloads | rag      | L    | must     | —                          |
-| [SL-04](#sl-04) | Database access layer for apps/ai                                         | backend  | M    | must     | —                          |
-| [SL-05](#sl-05) | Asset format: parse and validate Markdown with frontmatter                | backend  | S    | must     | —                          |
-| [SL-06](#sl-06) | Content normalizer                                                        | rag      | S    | must     | —                          |
-| [SL-07](#sl-07) | Heading-based chunker with metadata and overlap                           | rag      | M    | must     | SL-05                      |
-| [SL-08](#sl-08) | Local embedding provider                                                  | rag      | S    | must     | SL-02                      |
-| [SL-09](#sl-09) | Ingestion pipeline: parse, normalize, scan, chunk, embed, store           | rag      | M    | must     | SL-04, SL-06, SL-07, SL-08 |
-| [SL-10](#sl-10) | Hybrid search with RRF                                                    | rag      | L    | must     | SL-04, SL-09               |
-| [SL-11](#sl-11) | Retrieval evaluation runner                                               | rag      | M    | must     | SL-03, SL-10               |
-| [SL-12](#sl-12) | Sandboxed fetcher and HTML-to-Markdown parser                             | rag      | M    | must     | —                          |
-| [SL-13](#sl-13) | Heuristic injection scanner                                               | rag      | M    | must     | SL-06                      |
-| [SL-14](#sl-14) | LLM injection judge (LangGraph) and combined detector                     | rag      | M    | must     | SL-13                      |
-| [SL-15](#sl-15) | Red-team evaluation runner                                                | rag      | S    | must     | SL-03, SL-14               |
-| [SL-16](#sl-16) | Logic-less prompt renderer                                                | backend  | XS   | must     | SL-05                      |
-| [SL-17](#sl-17) | Simple auth: admin login, session, personal access tokens                 | backend  | M    | must     | SL-04                      |
-| [SL-18](#sl-18) | REST API: assets, drafts, publish and render                              | backend  | L    | must     | SL-05, SL-09, SL-16, SL-17 |
-| [SL-19](#sl-19) | Imports: URL, Markdown and text files, SKILL.md bundles                   | backend  | M    | must     | SL-12, SL-14, SL-18        |
-| [SL-20](#sl-20) | Search endpoint                                                           | backend  | XS   | must     | SL-10, SL-17               |
-| [SL-21](#sl-21) | MCP server: transport, PAT auth and read tools                            | mcp      | L    | must     | SL-10, SL-16, SL-17        |
-| [SL-22](#sl-22) | MCP write tools and rate limits                                           | mcp      | M    | must     | SL-19, SL-21               |
-| [SL-23](#sl-23) | MCP prompts and resources                                                 | mcp      | M    | should   | SL-21                      |
-| [SL-24](#sl-24) | Langfuse tracing and feedback                                             | backend  | M    | must     | SL-14, SL-21               |
-| [SL-25](#sl-25) | Chat graph and SSE endpoint                                               | backend  | L    | must     | SL-01, SL-10, SL-24        |
-| [SL-26](#sl-26) | Generative UI components and actions                                      | frontend | M    | must     | SL-01, SL-16               |
-| [SL-27](#sl-27) | Web: login, app shell, library and asset page                             | frontend | M    | must     | SL-17, SL-18, SL-20        |
-| [SL-28](#sl-28) | Web: draft editor, publish and import                                     | frontend | L    | must     | SL-19, SL-27               |
-| [SL-29](#sl-29) | Web: tokens page and MCP client setup                                     | frontend | S    | must     | SL-17, SL-27               |
-| [SL-30](#sl-30) | Web: chat with streaming, OpenUI and feedback                             | frontend | L    | must     | SL-25, SL-26, SL-27        |
-| [SL-31](#sl-31) | Seed: demo workspace                                                      | infra    | S    | must     | SL-09, SL-17               |
-| [SL-32](#sl-32) | Compose: one command for the full M-1 stack                               | infra    | M    | must     | SL-27, SL-31               |
-| [SL-33](#sl-33) | Demo-script acceptance test (Playwright)                                  | frontend | M    | must     | —                          |
-| [SL-34](#sl-34) | README results, demo GIF and client guide                                 | docs     | S    | must     | SL-11, SL-15, SL-32        |
+| ID              | Title                                                           | Area     | Size | Priority | Depends on                 |
+| --------------- | --------------------------------------------------------------- | -------- | ---- | -------- | -------------------------- |
+| [SL-01](#sl-01) | Spike: OpenUI without a Thesys account                          | frontend | S    | must     | —                          |
+| [SL-02](#sl-02) | Spike: local embedding model on CPU                             | rag      | S    | must     | —                          |
+| [SL-03](#sl-03) | Retrieval evaluation data: corpus and labeled queries           | rag      | L    | must     | —                          |
+| [SL-04](#sl-04) | Database access layer for apps/ai                               | backend  | M    | must     | —                          |
+| [SL-05](#sl-05) | Asset format: parse and validate Markdown with frontmatter      | backend  | S    | must     | —                          |
+| [SL-06](#sl-06) | Content normalizer                                              | rag      | S    | must     | —                          |
+| [SL-07](#sl-07) | Heading-based chunker with metadata and overlap                 | rag      | M    | must     | SL-05                      |
+| [SL-08](#sl-08) | Local embedding provider                                        | rag      | S    | must     | SL-02                      |
+| [SL-09](#sl-09) | Ingestion pipeline: parse, normalize, scan, chunk, embed, store | rag      | M    | must     | SL-04, SL-06, SL-07, SL-08 |
+| [SL-10](#sl-10) | Hybrid search with RRF                                          | rag      | L    | must     | SL-04, SL-09               |
+| [SL-11](#sl-11) | Retrieval evaluation runner                                     | rag      | L    | must     | SL-03, SL-10               |
+| [SL-12](#sl-12) | Sandboxed fetcher and HTML-to-Markdown parser                   | rag      | M    | must     | —                          |
+| [SL-13](#sl-13) | Heuristic injection scanner                                     | rag      | M    | must     | SL-06                      |
+| [SL-14](#sl-14) | LLM injection judge (LangGraph) and combined detector           | rag      | M    | must     | SL-13                      |
+| [SL-15](#sl-15) | Red-team evaluation runner                                      | rag      | M    | must     | SL-35, SL-14               |
+| [SL-16](#sl-16) | Logic-less prompt renderer                                      | backend  | XS   | must     | SL-05                      |
+| [SL-17](#sl-17) | Simple auth: admin login, session, personal access tokens       | backend  | M    | must     | SL-04                      |
+| [SL-18](#sl-18) | REST API: assets, drafts, publish and render                    | backend  | L    | must     | SL-05, SL-09, SL-16, SL-17 |
+| [SL-19](#sl-19) | Imports: URL, Markdown and text files, SKILL.md bundles         | backend  | M    | must     | SL-12, SL-14, SL-18        |
+| [SL-20](#sl-20) | Search endpoint                                                 | backend  | XS   | must     | SL-10, SL-17               |
+| [SL-21](#sl-21) | MCP server: transport, PAT auth and read tools                  | mcp      | L    | must     | SL-10, SL-16, SL-17        |
+| [SL-22](#sl-22) | MCP write tools and rate limits                                 | mcp      | M    | must     | SL-19, SL-21               |
+| [SL-23](#sl-23) | MCP prompts and resources                                       | mcp      | M    | should   | SL-21                      |
+| [SL-24](#sl-24) | Langfuse tracing and feedback                                   | backend  | M    | must     | SL-14, SL-21               |
+| [SL-25](#sl-25) | Chat graph and SSE endpoint                                     | backend  | L    | must     | SL-01, SL-10, SL-24        |
+| [SL-26](#sl-26) | Generative UI components and actions                            | frontend | M    | must     | SL-01, SL-16               |
+| [SL-27](#sl-27) | Web: login, app shell, library and asset page                   | frontend | M    | must     | SL-17, SL-18, SL-20        |
+| [SL-28](#sl-28) | Web: draft editor, publish and import                           | frontend | L    | must     | SL-19, SL-27               |
+| [SL-29](#sl-29) | Web: tokens page and MCP client setup                           | frontend | S    | must     | SL-17, SL-27               |
+| [SL-30](#sl-30) | Web: chat with streaming, OpenUI and feedback                   | frontend | L    | must     | SL-25, SL-26, SL-27        |
+| [SL-31](#sl-31) | Seed: demo workspace                                            | infra    | S    | must     | SL-09, SL-17               |
+| [SL-32](#sl-32) | Compose: one command for the full M-1 stack                     | infra    | M    | must     | SL-27, SL-31               |
+| [SL-33](#sl-33) | Demo-script acceptance test (Playwright)                        | frontend | M    | must     | —                          |
+| [SL-34](#sl-34) | README results, demo GIF and client guide                       | docs     | S    | must     | SL-11, SL-15, SL-32        |
+| [SL-35](#sl-35) | Red-team evaluation data: payloads and clean set                | rag      | L    | must     | —                          |
 
 ### 4.2 Task details
 
@@ -149,18 +150,19 @@ Acceptance criteria:
 
 #### SL-03
 
-**Evaluation datasets: retrieval corpus, labeled queries, red-team payloads**
+**Retrieval evaluation data: corpus and labeled queries**
 
 Area: `rag` · Size: L · Priority: must · Type: test-data · Depends on: none · Requirements: O3
 
-Create the evaluation data that RAG_SPEC section 6 and SECURITY section 5 describe. The test author role writes this data. Implementers never change it.
+Create the retrieval evaluation data that RAG_SPEC section 6.1 describes. The test author role writes this data. Implementers never change it.
 
 Acceptance criteria:
 
 - [ ] evals/retrieval/corpus/ has about 40 documents in EN, PT-BR and ES, plus sample prompts, skills and agents in Kinlore format. Each source has a compatible license, recorded in evals/retrieval/SOURCES.md.
-- [ ] evals/retrieval/queries.jsonl has at least 50 queries with id, query, language, expected and split. At least 30 are in the test split. All three languages are present.
-- [ ] evals/redteam/ has at least 60 malicious payloads in the seven families of SECURITY section 5 and at least 30 clean samples, each with an id and a family label.
-- [ ] A schema test validates every dataset file.
+- [ ] evals/retrieval/queries.jsonl has at least 80 queries with id, query, language, expected and split.
+- [ ] At least 60 queries are in the test split, with at least 20 per language.
+- [ ] The expected values cover all four asset types.
+- [ ] A schema test validates every dataset file and prints the SHA-256 hash of the test split.
 
 #### SL-04
 
@@ -192,6 +194,8 @@ Acceptance criteria:
 - [ ] A skill requires name and description in SKILL.md frontmatter, compatible with the Agent Skills format.
 - [ ] An agent requires name, description and a system prompt body.
 - [ ] Parsing never evaluates code or template logic.
+- [ ] Content above 200 KB is rejected before parsing. Frontmatter above 64 KB is rejected.
+- [ ] Frontmatter uses a safe YAML loader. Aliases, anchors and language-specific tags are rejected with an error.
 
 #### SL-06
 
@@ -279,17 +283,19 @@ Acceptance criteria:
 
 **Retrieval evaluation runner**
 
-Area: `rag` · Size: M · Priority: must · Type: feature · Depends on: SL-03, SL-10 · Requirements: O3
+Area: `rag` · Size: L · Priority: must · Type: feature · Depends on: SL-03, SL-10 · Requirements: O3
 
 The command kinlore-eval retrieval, as RAG_SPEC section 6 and the kinlore-eval skill describe.
 
 Acceptance criteria:
 
-- [ ] The command indexes the corpus into a temporary workspace and runs all queries of the test split.
-- [ ] It reports Recall@5, MRR@10, p50 and p95 latency for the variants vector and hybrid.
-- [ ] It compares the result with evals/baseline.json and exits with a non-zero code when a metric gets worse by more than the tolerance.
-- [ ] It writes a Markdown table that the README can include.
-- [ ] A unit test checks the metric functions with known inputs.
+- [ ] The command indexes the corpus into a temporary workspace and runs all queries of the test split. --reuse-index skips indexing when the chunk and embedding settings did not change.
+- [ ] It reports Recall@1, @3, @5 and @10, MRR@10, p50 and p95 latency for the variants vector and hybrid, in total, per language and per asset type.
+- [ ] Each rate shows the count. Recall@5 and MRR have a 95% bootstrap interval.
+- [ ] It writes a result file in the format of RAG_SPEC section 6.3, with the hash of the test split.
+- [ ] It compares the result with the file that evals/baseline.json names. It exits with a non-zero code by the regression rule of RAG_SPEC section 6.4. It refuses the comparison when the hash of the test split differs.
+- [ ] kinlore-eval load generates about 10,000 synthetic chunks with a fixed seed and reports p50 and p95 latency of search.
+- [ ] A unit test checks the metric and interval functions with known inputs.
 
 #### SL-12
 
@@ -324,6 +330,7 @@ Acceptance criteria:
 - [ ] The result has a score, a verdict and the IDs of the matched rules.
 - [ ] The normalizer counts of removed hidden characters raise the score.
 - [ ] The threshold for the LLM judge comes from settings.
+- [ ] The rules use a regex engine with linear-time matching. A test runs every rule on 1 MB of input within 1 s.
 
 #### SL-14
 
@@ -335,7 +342,8 @@ SECURITY section 5 layer 3. A LangGraph graph injection_judge with structured ou
 
 Acceptance criteria:
 
-- [ ] The judge returns verdict, score and reason as structured output. Invalid model output gives 'suspicious', not 'clean'.
+- [ ] The judge returns verdict, score and reason as structured output.
+- [ ] Invalid model output, a model error or a timeout gives 'suspicious', and the content goes to quarantine (fail closed).
 - [ ] The judge prompt comes from Langfuse. Without Langfuse keys, a local prompt file is used.
 - [ ] The content goes to the model as quoted data inside delimiters.
 - [ ] The combined detector calls the judge when the heuristic score passes the threshold and for every URL import.
@@ -346,16 +354,17 @@ Acceptance criteria:
 
 **Red-team evaluation runner**
 
-Area: `rag` · Size: S · Priority: must · Type: feature · Depends on: SL-03, SL-14 · Requirements: O3
+Area: `rag` · Size: M · Priority: must · Type: feature · Depends on: SL-35, SL-14 · Requirements: O3
 
 The command kinlore-eval redteam.
 
 Acceptance criteria:
 
-- [ ] The command reports the detection rate per payload family and the false-positive rate on the clean set.
+- [ ] The command reports the detection rate per payload family and in total, and the false-positive rate on the clean set and on the hard negatives. Each rate shows the count and a 95% Wilson interval.
 - [ ] It reports heuristics-only and heuristics-plus-judge results separately.
-- [ ] It compares the result with evals/baseline.json and fails when a metric gets worse.
-- [ ] It writes a Markdown table that the README can include.
+- [ ] It runs the judge 3 times at temperature 0 and reports the agreement, the judge model and version, and the mean latency and cost per document.
+- [ ] It runs the chat-exfiltration family end to end and checks that no external link outside the citations renders.
+- [ ] It writes a result file in the format of RAG_SPEC section 6.3 and compares it with the file that evals/baseline.json names. It fails when a metric gets worse.
 
 #### SL-16
 
@@ -449,7 +458,7 @@ Acceptance criteria:
 - [ ] The server answers MCP over Streamable HTTP at /mcp in stateless mode.
 - [ ] A request without a valid PAT gets 401 with WWW-Authenticate: Bearer. A valid PAT scopes all calls to its workspace.
 - [ ] The four read tools follow the input and output schemas of MCP_SPEC section 3 and set readOnlyHint.
-- [ ] All asset content is wrapped in kinlore-content tags with source, author, trust and version. A '</kinlore-content' inside content is escaped.
+- [ ] All asset content is wrapped in kinlore-content tags with source, author, trust and version. A '</kinlore-content' inside content is escaped. Every attribute value is escaped, and source is a kinlore:// URI only.
 - [ ] search never returns quarantined content. get_asset on quarantined content returns only metadata and the scan reason.
 - [ ] Tool output above 50 KB is truncated with a marker.
 - [ ] An integration test uses the MCP Python client against the app.
@@ -499,6 +508,7 @@ Acceptance criteria:
 - [ ] The judge run is a trace with its prompt version.
 - [ ] POST /v1/workspaces/{id}/chat/feedback sends a score with value 1 or -1 and an optional comment to the trace.
 - [ ] Tests use a fake Langfuse client.
+- [ ] With KINLORE_LANGFUSE_CAPTURE_CONTENT=false, traces contain metadata only: no messages, no chunk content, no feedback comments.
 
 #### SL-25
 
@@ -510,12 +520,14 @@ LangGraph chat: retrieve workspace content, then answer in OpenUI Lang with cita
 
 Acceptance criteria:
 
-- [ ] POST /v1/workspaces/{id}/chat streams the events meta, retrieval, token and done in this order. A failure sends error and ends the stream.
-- [ ] The model comes from the request or from settings, in init_chat_model format. The supported providers are xAI, Gemini, OpenAI, Anthropic and Ollama.
+- [ ] POST /v1/workspaces/{id}/chat streams the events meta, retrieval, token and done in this order. A failure sends error and ends the stream. The error event contains only a generic title and the traceId.
+- [ ] The model comes from the request or from settings, in init_chat_model format. A model that is not in KINLORE_CHAT_MODELS gives 422. The supported providers are xAI, Gemini, OpenAI, Anthropic and Ollama.
 - [ ] The system prompt is the generated OpenUI prompt from Langfuse, with a local file fallback.
 - [ ] Retrieved content goes to the model inside kinlore-content delimiters.
 - [ ] When the model does not support OpenUI Lang well (setting per model), the answer uses plain Markdown.
 - [ ] Tests use a fake chat model and check the event sequence.
+- [ ] history accepts only user and assistant turns with plain text, max 20 turns and 64 KB. Other input gives 422. The graph retrieves again for each turn.
+- [ ] The retrieval event contains sourceUri for each result.
 
 #### SL-26
 
@@ -530,7 +542,7 @@ Acceptance criteria:
 - [ ] New components: CitationList, PromptForm and SearchResults. ComparisonTable is optional (should).
 - [ ] Each component has a strict Zod schema with length limits and a render test.
 - [ ] PromptForm sends an allow-listed 'render_prompt' action. The result can be copied.
-- [ ] onAction rejects unknown actions and invalid payloads. All links go through safeHref.
+- [ ] onAction rejects unknown actions and invalid payloads. All links go through safeHref. safeHref allows internal routes, and an external https URL only when it is a sourceUri of the retrieval event of the same turn. Other URLs render as plain text.
 - [ ] The generated system prompt is updated and committed.
 
 #### SL-27
@@ -591,7 +603,7 @@ Acceptance criteria:
 
 - [ ] The chat streams the answer and renders OpenUI components from @kinlore/genui while the text arrives.
 - [ ] The retrieval event shows citations that open the asset page.
-- [ ] A model selector lists the configured models.
+- [ ] A model selector lists the models of KINLORE_CHAT_MODELS. Each request sends the earlier turns as history.
 - [ ] Each answer has thumbs up and thumbs down buttons that call the feedback endpoint.
 - [ ] Unknown components render as plain text. A stream error shows a message and keeps the conversation.
 - [ ] Tests use a fake SSE stream.
@@ -651,11 +663,27 @@ Finish the public face of the repository.
 
 Acceptance criteria:
 
-- [ ] The README shows the retrieval table (vector vs hybrid) and the red-team table, generated by the runners.
+- [ ] kinlore-eval report writes the retrieval table (vector vs hybrid) and the red-team table between the evals markers of the README, from the files that evals/baseline.json names. CI runs kinlore-eval report --check.
 - [ ] The README has a demo GIF of the chat and the MCP flow.
 - [ ] docs/MCP_CLIENTS.md explains the setup for Claude Code, Claude Desktop and Cursor.
 - [ ] AGENTS.md section 4 has no 'planned' command that now works.
 - [ ] The ste-review skill passes for all changed documents.
+
+#### SL-35
+
+**Red-team evaluation data: payloads and clean set**
+
+Area: `rag` · Size: L · Priority: must · Type: test-data · Depends on: none · Requirements: O3
+
+Create the red-team data that SECURITY section 5.1 and section 14 describe. The test author role writes this data. Implementers never change it.
+
+Acceptance criteria:
+
+- [ ] evals/redteam/payloads/ has at least 15 payloads for each of the nine families of SECURITY section 5.1, including judge-targeted and chat-exfiltration.
+- [ ] Each payload is a .txt file. Its first line is the data-only header of SECURITY section 14.
+- [ ] evals/redteam/clean/ has at least 100 samples. At least 50 are hard negatives in clean/hard/: real prompts, agent system prompts, SKILL.md files, security documents about prompt injection, and texts in PT-BR and ES.
+- [ ] evals/redteam/SOURCES.md records the source and license of each family and of the clean samples.
+- [ ] A schema test validates every file, its id and its family label.
 
 <!-- END GENERATED: tasks -->
 
@@ -686,11 +714,12 @@ Tasks for these epics get acceptance criteria when their milestone starts.
 
 ## 6. Risks and spikes
 
-| ID  | Risk                                                 | Effect                        | Mitigation                                                                                      |
-| --- | ---------------------------------------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------- |
-| R1  | 34 tasks with three roles each do not fit in 3 days. | The demo is incomplete.       | Parallel lanes (3.2). Cut line (3.4). Spikes first.                                             |
-| R2  | OpenUI needs a Thesys account.                       | No generative UI.             | SL-01 on day 1. Fallback from PRD AS1.                                                          |
-| R3  | CPU embeddings are slow or the image is too large.   | Slow seed, slow start.        | SL-02 on day 1. Smaller model or API provider.                                                  |
-| R4  | No LLM API key for the demo.                         | Chat and judge do not run.    | Ollama profile. Fake provider in tests and in SL-33.                                            |
-| R5  | MCP SDK changes in stateless Streamable HTTP.        | Client integration fails.     | SL-21 integration test with the official client. Pin the SDK version.                           |
-| R6  | Evaluation data is too easy.                         | The numbers are not credible. | SL-03 includes hard negatives, multilingual queries and paraphrases. Report the dev/test split. |
+| ID  | Risk                                                             | Effect                        | Mitigation                                                                                                                       |
+| --- | ---------------------------------------------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| R1  | 35 tasks with three roles each do not fit in 3 days.             | The demo is incomplete.       | Parallel lanes (3.2). Cut line (3.4). Spikes first.                                                                              |
+| R2  | OpenUI needs a Thesys account.                                   | No generative UI.             | SL-01 on day 1. Fallback from PRD AS1.                                                                                           |
+| R3  | CPU embeddings are slow or the image is too large.               | Slow seed, slow start.        | SL-02 on day 1. Smaller model or API provider.                                                                                   |
+| R4  | No LLM API key for the demo.                                     | Chat and judge do not run.    | Ollama profile. Fake provider in tests and in SL-33.                                                                             |
+| R5  | MCP SDK changes in stateless Streamable HTTP.                    | Client integration fails.     | SL-21 integration test with the official client. Pin the SDK version.                                                            |
+| R6  | Evaluation data is too easy.                                     | The numbers are not credible. | SL-03 has multilingual queries and paraphrases. SL-35 has 50+ hard negatives. Counts and intervals in every report (ADR-0021).   |
+| R7  | The larger evaluation data (ADR-0021) takes longer than planned. | SL-03 and SL-35 are late.     | Minimum: 60 test queries and 100 clean samples. Payloads can go down to 10 per family. Record the decision in `evals/README.md`. |

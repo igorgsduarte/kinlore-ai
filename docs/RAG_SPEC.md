@@ -143,17 +143,62 @@ Default candidate: `BAAI/bge-reranker-v2-m3` (local).
 
 ## 6. Evaluation
 
-| Item     | Value                                                                                                                                                          |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Corpus   | `evals/retrieval/corpus/`: about 40 public documents in EN, PT-BR and ES, plus sample prompts and skills                                                       |
-| Queries  | `evals/retrieval/queries.jsonl`: about 50 labeled queries. Fields: `id`, `query`, `language`, `expected` (asset slugs or chunk IDs), `split` (`test` or `dev`) |
-| Metrics  | Recall@5, MRR@10, p50 and p95 latency                                                                                                                          |
-| Variants | `vector`, `hybrid`, `hybrid_rerank`                                                                                                                            |
-| Baseline | `evals/baseline.json`                                                                                                                                          |
-| Runner   | `kinlore-eval retrieval`                                                                                                                                       |
-| Targets  | Recall@5 ≥ 0.85, MRR ≥ 0.70, p95 < 500 ms                                                                                                                      |
+ADR-0021 records the evaluation method. The `kinlore-eval` skill gives the procedure.
 
-Rules: see the `kinlore-eval` skill. Report only the `test` split.
+### 6.1 Dataset
+
+| Item    | Value                                                                                                                                                                |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Corpus  | `evals/retrieval/corpus/`: about 40 public documents in EN, PT-BR and ES, plus sample prompts, skills and agents                                                     |
+| Queries | `evals/retrieval/queries.jsonl`: at least 80 labeled queries. At least 60 in the `test` split. At least 20 `test` queries per language.                              |
+| Fields  | `id`, `query`, `language`, `expected` (asset URIs or chunk IDs), `split` (`test` or `dev`). The asset type comes from the expected URI.                              |
+| Freeze  | The result file records the SHA-256 hash of the `test` split. When the hash changes, the runner does not compare with the baseline. A new baseline needs a decision. |
+
+With 60 `test` queries, one query changes Recall@5 by about 0.017.
+
+### 6.2 Metrics and variants
+
+| Item        | Value                                                                                         |
+| ----------- | --------------------------------------------------------------------------------------------- |
+| Metrics     | Recall@1, @3, @5 and @10, MRR@10, p50 and p95 latency                                         |
+| Breakdowns  | Total, per language (`en`, `pt-BR`, `es`) and per asset type                                  |
+| Uncertainty | Counts next to each rate, for example "52/60". A 95% bootstrap interval for Recall@5 and MRR. |
+| Variants    | `vector`, `hybrid`, `hybrid_rerank`                                                           |
+| Targets     | Recall@5 ≥ 0.85, MRR ≥ 0.70, p95 < 500 ms (load run, section 6.5)                             |
+
+Report only the `test` split.
+
+### 6.3 Result files
+
+Each run writes one JSON file: `evals/results/<suite>/<YYYYMMDD>-<git-sha>.json`. `<suite>` is `retrieval` or `redteam`.
+
+| Part             | Content                                                                                                                                                                       |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `schema_version` | Version of the result format                                                                                                                                                  |
+| `metadata`       | Git SHA, date, hash of the corpus, hash of the `test` split, embedding model, all `KINLORE_SEARCH_*`, `KINLORE_CHUNK_*` and `KINLORE_EMBEDDING_*` values, hardware (CPU, RAM) |
+| `metrics`        | All metrics of section 6.2, per variant and per breakdown                                                                                                                     |
+| `items`          | One row per query and variant: expected IDs, retrieved IDs with rank and score, hit or miss at each cutoff, latency                                                           |
+
+`evals/baseline.json` contains the path of one result file per suite. It does not contain loose numbers.
+
+### 6.4 Runner
+
+| Command                                | Effect                                                                                         |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `kinlore-eval retrieval`               | Index the corpus into a temporary workspace, run the queries, write the result file.           |
+| `kinlore-eval retrieval --reuse-index` | Skip indexing when the chunking and embedding settings are the same as in the last index.      |
+| `kinlore-eval report`                  | Write the Markdown tables between the `evals` markers in `README.md`, from the baseline files. |
+| `kinlore-eval report --check`          | Exit with a non-zero code when the README tables differ from the baseline files. CI runs it.   |
+
+Regression rule: a metric is worse when it drops by 2 or more queries and the new value is outside the 95% interval of the baseline. Then the runner exits with a non-zero code.
+
+### 6.5 Load run
+
+The p95 target needs a larger index.
+
+1. `kinlore-eval load` generates about 10,000 synthetic chunks with a fixed seed. Then it indexes them with the corpus.
+2. It runs the `test` queries 10 times and reports p50 and p95 latency of the `search` tool.
+3. Compare latency only between runs with the same hardware in `metadata`.
 
 ## 7. Settings
 
