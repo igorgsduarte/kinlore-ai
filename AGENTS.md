@@ -65,6 +65,7 @@ A command marked "planned" does not work yet. When it becomes available, remove 
 | Run Python checks                  | `uv run ruff check .`, `uv run ruff format --check .`, `uv run pyright`, `uv run pytest` (in `apps/ai`) |
 | Run the RLS isolation tests        | `pnpm --filter @kinlore/db test:isolation` (needs `KINLORE_TEST_DATABASE_URL`)                          |
 | Run retrieval evaluation           | `uv run --directory apps/ai kinlore-eval retrieval` (planned)                                           |
+| Start a Codespace                  | See `docs/codespaces.md`. Check the dev container: `bash scripts/check-devcontainer.sh`                 |
 | Update the knowledge graph         | `graphify update .`                                                                                     |
 
 Prerequisites: Node.js 26 LTS, pnpm 12, Python 3.13, uv, Docker, and graphify (`uv tool install graphifyy`).
