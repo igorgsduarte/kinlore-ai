@@ -12,12 +12,59 @@ status() { echo "[bootstrap] $1"; }
 warn() { echo "[bootstrap] WARNING: $1" >&2; }
 have() { command -v "$1" > /dev/null 2>&1; }
 
+# random_value: print one random token of 32 characters from [A-Za-z0-9+/_-].
+random_value() {
+  local v=""
+  if have openssl; then
+    v="$(openssl rand -base64 48 | tr -d '
+=' | head -c 32)" || v=""
+  fi
+  if [ "${#v}" -lt 24 ]; then
+    v="$(LC_ALL=C tr -dc 'A-Za-z0-9+/_-' < /dev/urandom | head -c 32)" || v=""
+  fi
+  if [ "${#v}" -lt 24 ]; then
+    return 1
+  fi
+  printf '%s' "$v"
+}
+
+# fill_generated_secrets <file>: give each empty PASSWORD and SESSION_SECRET variable its own
+# random value. Other lines stay unchanged. The script never prints a value.
+fill_generated_secrets() {
+  local file="$1" tmp line name value
+  tmp="$(mktemp)"
+  while IFS= read -r line || [ -n "$line" ]; do
+    line="${line%$''}"
+    case "$line" in
+      *=)
+        name="${line%=}"
+        case "$name" in
+          *[!A-Za-z0-9_]* | "") ;;
+          *PASSWORD* | *SESSION_SECRET*)
+            if value="$(random_value)"; then
+              line="$name=$value"
+              status "generated a random value for $name"
+            else
+              warn "could not generate a random value for $name"
+            fi
+            ;;
+        esac
+        ;;
+    esac
+    printf '%s
+' "$line" >> "$tmp"
+  done < "$file"
+  cat "$tmp" > "$file"
+  rm -f "$tmp"
+}
+
 # 1. Environment file. Never overwrite an existing file.
 if [ -f deploy/.env ]; then
   status "deploy/.env exists: left unchanged"
 elif [ -f deploy/.env.example ]; then
   cp deploy/.env.example deploy/.env
   status "deploy/.env created from deploy/.env.example"
+  fill_generated_secrets deploy/.env
 else
   warn "deploy/.env.example is missing: deploy/.env not created"
 fi
