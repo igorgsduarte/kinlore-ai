@@ -1,0 +1,25 @@
+{
+  "name": "@kinlore/spike-sl-01-openui",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "description": "Throwaway spike SL-01: OpenUI Lang without a Thesys account. Not production code.",
+  "scripts": {
+    "render": "tsx src/render-check.tsx",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@openuidev/react-lang": "1.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3"
+  }
+}
